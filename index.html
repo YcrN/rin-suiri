@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水無月凛の推理帖</title>
+<meta name="description" content="現代の日本を舞台にした、高校生探偵・水無月凛の小説風ミステリーアドベンチャー。選択肢で調べる場所や聞き込む相手を選び、推理を間違えると結末が変わる。第一話「名前のない鞄」。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 設計メモ: 夜の駅のような深い藍緑に、アイボリーの文字。真鍮色（brass）は見出しと枠、ワイン色は選択肢と印だけに使う。 */
+:root{
+  --ink:#0a141c; --navy:#10202c; --panel:#0d1922; --paper:#f2ecdc;
+  --dim:#8da2ae; --brass:#d4ac5a; --wine:#a23f4a; --line:rgba(242,236,220,.26);
+  --disp:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;
+  --body:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;
+  --ui:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  color-scheme:dark;
+}
+html,body{margin:0;min-height:100%;background:var(--ink);color:var(--paper);font-family:var(--body);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{max-width:760px;margin:0 auto;padding:12px 12px 48px}
+.btn{background:transparent;border:1px solid var(--line);padding:.75em 1.3em;border-radius:2px;cursor:pointer;letter-spacing:.1em;font-family:var(--ui);font-weight:500;transition:border-color .2s,background .2s}
+.btn:hover:not([disabled]){border-color:var(--brass);background:rgba(212,172,90,.09)}
+.btn.wine{background:#7d2f39;border-color:#a23f4a}
+.btn.wine:hover:not([disabled]){background:#923843}
+.btn[disabled]{opacity:.35;cursor:default}
+.artbox{position:relative;border:1px solid var(--line);background:#000;line-height:0}
+.artbox svg{width:100%;height:auto;display:block}
+.h2{font-family:var(--disp);font-weight:800;letter-spacing:.25em;text-align:center;font-size:clamp(20px,5.5vw,28px);margin:22px 0 6px;color:var(--paper)}
+.lead{text-align:center;color:var(--dim);margin:0 0 18px;font-size:14px;line-height:1.8}
+.back{display:flex;justify-content:center;margin-top:22px}
+</style>
+</head>
+<body>
+<main id="stage">
+
+<section id="screen-title">
+<style>
+.title-art h1{position:absolute;left:6%;top:8%;margin:0;font-family:var(--disp);font-weight:800;color:var(--paper);line-height:1.18;text-shadow:0 0 16px rgba(10,20,28,.85),0 2px 0 rgba(10,20,28,.7)}
+.title-art h1 small{display:block;font-family:var(--ui);font-size:clamp(10px,2.4vw,14px);letter-spacing:.5em;color:var(--brass);font-weight:700;margin-bottom:.7em}
+.title-art h1 span{display:block;font-size:clamp(28px,8.2vw,58px);letter-spacing:.1em}
+.title-sub{font-family:var(--disp);text-align:center;letter-spacing:.2em;color:var(--dim);margin:20px 0 4px;font-size:clamp(13px,3.4vw,16px)}
+.title-menu{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:20px auto 0}
+.title-note{max-width:34em;margin:28px auto 0;color:var(--dim);font-size:14px;line-height:1.9;text-align:center;font-family:var(--ui)}
+</style>
+<div class="artbox title-art" id="title-art"><h1><small>MINAZUKI RIN CASE FILES</small><span>水無月凛の</span><span>推理帖</span></h1></div>
+<p class="title-sub">事実を並べましょう。感想は、そのあとで。</p>
+<div class="title-menu">
+  <button class="btn wine" id="btn-start" type="button">話を選んではじめる</button>
+  <button class="btn" id="btn-cont" type="button">つづきから</button>
+  <button class="btn" id="btn-load-t" type="button">ロード（保存した場面から）</button>
+  <button class="btn" id="btn-end" type="button">結末一覧</button>
+  <button class="btn" id="btn-series" type="button">推理帖（シリーズ記録）</button>
+</div>
+<p class="title-note">文字をタップ（Enter / スペース）で読み進め、選択肢が出たら選びます。数字キーでも選べます。調べる場所や話を聞く相手、そして推理の答えしだいで、結末は変わります。</p>
+</section>
+
+<section id="screen-episodes" hidden>
+<style>
+.ep-list{display:grid;gap:12px}
+.ep{border:1px solid var(--line);background:#0f1d28;padding:16px 16px 14px;border-left:4px solid var(--brass)}
+.ep.lock{border-left-color:var(--line);color:var(--dim)}
+.ep .no{font-family:var(--ui);font-size:12px;letter-spacing:.3em;color:var(--brass)}
+.ep.lock .no{color:var(--dim)}
+.ep h3{font-family:var(--disp);font-weight:800;font-size:clamp(20px,5.4vw,26px);letter-spacing:.14em;margin:4px 0 6px}
+.ep p{margin:0 0 12px;line-height:1.85;font-size:14.5px;color:#c9d3d8}
+.ep .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ep .cnt{font-family:var(--ui);font-size:12.5px;color:var(--dim);margin-left:auto}
+.ep .btn{padding:.55em 1.1em;font-size:14px}
+</style>
+<h2 class="h2">話を選ぶ</h2>
+<p class="lead">一話ずつ完結します。前の話の結末や手がかりは、次の話に引き継がれます。</p>
+<div class="ep-list" id="ep-list"></div>
+<div class="back"><button class="btn" id="btn-ep-back" type="button">もどる</button></div>
+</section>
+
+<section id="screen-game" hidden>
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px}
+.bar .btn{padding:.4em .75em;font-size:14px;letter-spacing:.06em}
+.bar .grp{display:flex;gap:6px}
+.scene-art.in svg{animation:fadein .9s ease both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+#box{position:relative;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--brass);padding:16px 18px 28px;min-height:10em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#spk{font-family:var(--ui);font-weight:700;font-size:13px;letter-spacing:.3em;color:var(--brass);margin:0 0 6px;min-height:1.2em}
+#txt{margin:0;font-size:clamp(16px,4.3vw,19px);line-height:2;letter-spacing:.05em;white-space:pre-wrap}
+#txt.say{color:#fbf0c9}
+#next{position:absolute;right:14px;bottom:6px;color:var(--brass);font-size:14px;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+#choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choice{display:flex;gap:12px;align-items:baseline;text-align:left;width:100%;background:#12212d;border:1px solid var(--line);border-left:4px solid var(--wine);padding:13px 14px;font-size:clamp(15px,4vw,17px);line-height:1.7;letter-spacing:.04em;cursor:pointer;transition:background .2s,border-color .2s}
+.choice:hover{background:#18303f;border-color:var(--brass);border-left-color:var(--wine)}
+.choice .n{color:var(--brass);font-family:var(--disp);font-weight:800;min-width:1.1em}
+#endcard{margin-top:12px;border:1px solid var(--brass);background:var(--panel);padding:26px 18px;text-align:center}
+#endcard .kind{display:inline-block;font-family:var(--ui);font-size:13px;letter-spacing:.3em;padding:.2em .9em;border:1px solid var(--wine);color:#f0b4ba}
+#endcard h2{font-family:var(--disp);font-weight:800;font-size:clamp(24px,6.6vw,38px);letter-spacing:.14em;margin:16px 0 6px}
+#endcard .count{color:var(--dim);font-size:14px;font-family:var(--ui)}
+#endcard .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+</style>
+<div class="bar">
+  <div class="grp">
+    <button class="btn" id="btn-note" type="button">推理ノート</button>
+    <button class="btn" id="btn-save" type="button">セーブ</button>
+    <button class="btn" id="btn-load" type="button">ロード</button>
+  </div>
+  <button class="btn" id="btn-home" type="button">タイトルへ</button>
+</div>
+<div class="artbox scene-art" id="art"></div>
+<div id="box" role="button" tabindex="0" aria-label="次へ進む"><p id="spk"></p><p id="txt"></p><span id="next" hidden>▼</span></div>
+<div id="choices" hidden></div>
+<div id="endcard" hidden></div>
+</section>
+
+<section id="screen-endings" hidden>
+<style>
+.end-ep{font-family:var(--disp);font-weight:800;letter-spacing:.18em;margin:22px 0 8px;font-size:17px;color:var(--brass)}
+.end-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.end-list li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:13px 14px;border:1px solid var(--line);background:#0f1d28}
+.end-list li.lock{color:var(--dim)}
+.end-list .k{font-family:var(--ui);font-size:12px;letter-spacing:.2em;color:#f0b4ba;white-space:nowrap}
+</style>
+<h2 class="h2">結末一覧</h2>
+<p class="lead" id="end-count"></p>
+<div id="end-body"></div>
+<div class="back"><button class="btn" id="btn-end-back" type="button">もどる</button></div>
+</section>
+
+<section id="screen-series" hidden>
+<style>
+.ser{border:1px solid var(--line);background:#0f1d28;padding:16px;margin-bottom:12px;border-left:4px solid var(--brass)}
+.ser h3{font-family:var(--disp);font-weight:800;letter-spacing:.14em;margin:0 0 6px;font-size:19px}
+.ser .best{font-family:var(--ui);font-size:13px;color:#f0b4ba;letter-spacing:.12em;margin:0 0 8px}
+.ser ul{margin:0;padding-left:1.2em;line-height:1.9;font-size:14.5px;color:#c9d3d8}
+.ser .none{color:var(--dim);font-size:14px;line-height:1.8;margin:0}
+</style>
+<h2 class="h2">推理帖</h2>
+<p class="lead">解いた話の結末と、次の話へ持ち越される出来事の記録です。</p>
+<div id="ser-body"></div>
+<div class="back"><button class="btn" id="btn-ser-back" type="button">もどる</button></div>
+</section>
+
+<div id="notebook" hidden>
+<style>
+#notebook{position:fixed;inset:0;background:rgba(5,10,16,.84);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+#notebook .sheet{max-width:540px;width:100%;max-height:88%;overflow:auto;background:#efe6cf;color:#2a2118;padding:22px 20px;border-radius:2px;border-left:10px solid #7d2f39}
+#notebook h3{font-family:var(--disp);font-weight:800;letter-spacing:.3em;margin:0 0 10px;font-size:21px}
+#notebook h4{font-family:var(--ui);font-size:12px;letter-spacing:.3em;margin:16px 0 4px;color:#7d2f39}
+#notebook ul{margin:0;padding-left:1.2em;line-height:1.85;font-size:15px}
+#notebook .none{color:#6d5d49;font-size:14px;list-style:none;margin-left:-1.2em}
+#notebook .btn{margin-top:16px;color:#2a2118;border-color:#8f7a5a}
+</style>
+<div class="sheet" role="dialog" aria-label="推理ノート">
+  <h3>推理ノート</h3>
+  <h4>わかったこと</h4>
+  <ul id="note-list"></ul>
+  <h4>登場人物</h4>
+  <ul id="cast-list"></ul>
+  <button class="btn" id="btn-note-close" type="button">閉じる</button>
+</div>
+</div>
+
+<div id="slots" hidden>
+<style>
+#slots{position:fixed;inset:0;background:rgba(5,10,16,.86);display:flex;align-items:center;justify-content:center;padding:16px;z-index:11}
+#slots .sheet{max-width:520px;width:100%;max-height:90%;overflow:auto;background:#0f1d28;border:1px solid var(--brass);padding:20px 16px}
+#slots h3{font-family:var(--disp);font-weight:800;letter-spacing:.4em;margin:0 0 4px;font-size:21px;color:var(--brass)}
+#slots .hint{margin:0 0 14px;color:var(--dim);font-size:14px;line-height:1.7;font-family:var(--ui)}
+#slots .msg{min-height:1.6em;margin:8px 0 0;color:var(--brass);font-size:14px;font-family:var(--ui)}
+.slot{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#12212d;border:1px solid var(--line);border-left:4px solid var(--wine);padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:background .2s,border-color .2s}
+.slot:hover:not([disabled]){background:#18303f;border-color:var(--brass);border-left-color:var(--wine)}
+.slot[disabled]{opacity:.4;cursor:default}
+.slot .n{font-family:var(--disp);font-weight:800;color:var(--brass);font-size:20px;min-width:1em}
+.slot .w{display:block;font-family:var(--ui);font-size:12px;color:var(--dim);letter-spacing:.06em}
+.slot .s{display:block;font-size:15px;line-height:1.6;margin-top:2px}
+</style>
+<div class="sheet" role="dialog" aria-label="セーブとロード">
+  <h3 id="slots-title"></h3>
+  <p class="hint" id="slots-hint"></p>
+  <div id="slot-list"></div>
+  <p class="msg" id="slots-msg" aria-live="polite"></p>
+  <button class="btn" id="btn-slots-close" type="button">閉じる</button>
+</div>
+</div>
+
+</main>
+
+<script>
+/* =====================================================================
+   水無月凛の推理帖
+   このファイルは大きく4つに分かれています。
+     1) 挿絵 ART        : 場面ごとのSVG（絵）を返す関数
+     2) 第1話の物語 EP1  : 場面ごとの文章・選択肢・分岐（ここを書き足せば物語が増える）
+     3) 話の一覧 EPISODES: 第2話以降はここに足す
+     4) エンジン         : 表示・進行・セーブ・シリーズ記録（ふだんは触らなくてOK）
+   ===================================================================== */
+
+/* ---------- 1) 挿絵 ---------- */
+const W = 640, H = 360;
+
+// 小さな部品: 四角・円・パス・文字
+const R = (x, y, w, h, fill, ex) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${ex || ''}/>`;
+const C = (x, y, r, fill, ex) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${ex || ''}/>`;
+const P = (d, fill, ex) => `<path d="${d}" fill="${fill}" ${ex || ''}/>`;
+const L = (d, stroke, w, ex) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" ${ex || ''}/>`;
+const T = (x, y, s, txt, fill, ex) => `<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" text-anchor="middle" font-family="Shippori Mincho,serif" font-weight="800" ${ex || ''}>${txt}</text>`;
+const glow = (x, y, r, o) => C(x, y, r, 'url(#gl)', `opacity="${o}"`);
+
+// 人物（顔は描かない、すっきりしたシルエット）
+// x=中心, y=足もと, s=大きさ, o={coat,hair,pants,skirt,long,pony,rib,tie,cap,glasses,apron,arm}
+function human(x, y, s, o) {
+  o = o || {};
+  const coat = o.coat || '#22384f', hair = o.hair || '#1d1d26', skin = '#f2d5ba', pants = o.pants || '#2b3447';
+  let g = `<g transform="translate(${x},${y}) scale(${s})">`;
+  g += R(-10, -36, 8, 36, pants, 'rx="2"') + R(2, -36, 8, 36, pants, 'rx="2"');
+  if (o.skirt) g += P('M-16,-38 L16,-38 L21,-12 L-21,-12Z', pants);
+  g += P('M-17,-34 L-15,-72 Q0,-80 15,-72 L17,-34Z', coat);
+  if (o.apron) g += P('M-12,-66 L12,-66 L14,-30 L-14,-30Z', o.apron);
+  if (o.arm === 'cross') g += P('M-16,-58 L16,-58 L16,-48 L-16,-48Z', coat, 'opacity=".9"') + R(-16, -58, 32, 3, 'rgba(255,255,255,.12)');
+  g += C(0, -88, 13, skin);
+  if (o.long) g += P('M-14,-90 Q-16,-107 0,-107 Q16,-107 14,-90 Q10,-99 0,-98 Q-10,-99 -14,-90Z', hair) + R(-16, -93, 7, 38, hair, 'rx="3"') + R(9, -93, 7, 38, hair, 'rx="3"');
+  else if (o.pony) g += P('M-14,-90 Q-15,-106 0,-106 Q15,-106 14,-90 Q10,-98 0,-97 Q-10,-98 -14,-90Z', hair) + P('M12,-98 Q30,-96 26,-66 Q22,-84 12,-90Z', hair);
+  else if (o.white) g += P('M-13,-92 Q-14,-104 0,-104 Q14,-104 13,-92 Q8,-98 0,-98 Q-8,-98 -13,-92Z', '#e6e6e6');
+  else g += P('M-14,-89 Q-15,-105 0,-105 Q15,-105 14,-89 Q9,-96 0,-96 Q-9,-96 -14,-89Z', hair);
+  if (o.cap) g += P('M-15,-96 Q0,-114 15,-96Z', '#1b2a44') + R(-18, -97, 36, 4, '#1b2a44') + R(-13, -100, 26, 2, '#d4ac5a');
+  if (o.glasses) g += `<circle cx="-5" cy="-88" r="4.2" fill="none" stroke="#222" stroke-width="1.4"/><circle cx="5" cy="-88" r="4.2" fill="none" stroke="#222" stroke-width="1.4"/>`;
+  if (o.band) g += R(-14, -98, 28, 5, '#f4f4f4');
+  if (o.rib) g += P('M-7,-72 L0,-68 L7,-72 L7,-62 L0,-67 L-7,-62Z', o.rib);
+  if (o.tie) g += P('M0,-72 L4,-64 L0,-50 L-4,-64Z', o.tie);
+  if (o.cam) g += R(-6, -58, 12, 8, '#222', 'rx="2"') + C(0, -54, 3, '#6c7a86') + L('M-8,-72 Q-12,-58 -6,-58', '#222', 1.5);
+  return g + '</g>';
+}
+const SCHOOL = { rin: { long: 1, hair: '#16161e', rib: '#3f8f5b', skirt: 1, pants: '#2a3344' } };
+
+// 全場面共通の枠: 空のグラデーションと光のぼかし、落款を用意する
+function scene(id, a, b, inner) {
+  inner = inner.replace(/url\(#gl\)/g, `url(#gl-${id})`);   // 絵ごとに別のid（重なっても色が混ざらない）
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="場面の挿絵"><defs>` +
+    `<linearGradient id="sk-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>` +
+    `<radialGradient id="gl-${id}"><stop offset="0" stop-color="#ffdc8c" stop-opacity="1"/><stop offset="1" stop-color="#ffdc8c" stop-opacity="0"/></radialGradient>` +
+    `</defs>${R(0, 0, W, H, `url(#sk-${id})`)}${inner}` +
+    `<rect x="6" y="6" width="${W - 12}" height="${H - 12}" fill="none" stroke="#f2ecdc" stroke-opacity=".4" stroke-width="1.5"/>` +
+    `<rect x="${W - 38}" y="${H - 38}" width="24" height="24" rx="3" fill="#a23f4a"/>${T(W - 26, H - 20, 16, '凛', '#f6ecd0')}</svg>`;
+}
+
+// 遠くのビル群（シルエット）
+function skyline(y, col, seed) {
+  let s = '';
+  for (let x = -10, i = 0; x < W; i++) {
+    const w = 28 + ((i * 37 + seed * 11) % 40), h = 30 + ((i * 53 + seed * 23) % 70);
+    s += R(x, y - h, w, h + 200, col);
+    x += w + 2;
+  }
+  return s;
+}
+// 範囲を決めて描く遠景ビル（窓の中などに使う）
+function skylineIn(x0, x1, y, col, seed, hmax) {
+  let s = '';
+  for (let x = x0, i = 0; x < x1; i++) {
+    const w = Math.min(24 + ((i * 37 + seed * 11) % 26), x1 - x), h = 14 + ((i * 53 + seed * 23) % (hmax || 40));
+    s += R(x, y - h, w, h, col); x += w + 2;
+  }
+  return s;
+}
+// ホーム: 夕景・夜景の共通部品
+function platform(night, withBag) {
+  const sky = night ? ['#070d1c', '#1c2b4a'] : ['#1c2c4d', '#f0a56e'];
+  let s = '';
+  if (night) {
+    for (let i = 0; i < 40; i++) s += C((i * 151 + 23) % W, (i * 67 + 11) % 120, (i % 3) * .5 + .6, '#f6ecc9', `opacity="${(.3 + (i % 4) * .15).toFixed(2)}"`);
+    s += C(520, 66, 22, '#f6ecc9') + glow(520, 66, 64, .35);
+  } else {
+    s += glow(430, 205, 170, .75) + C(430, 205, 26, '#ffe2b0');
+  }
+  s += skyline(236, night ? '#0d1730' : '#3a3f63', 3) + skyline(246, night ? '#0a1226' : '#262b4a', 7);
+  if (night) for (let i = 0; i < 60; i++) s += R((i * 83 + 9) % W, 190 + (i * 29) % 50, 3, 3, '#ffd98a', `opacity=".7"`);
+  // 線路
+  s += R(0, 252, W, 56, night ? '#1a1d27' : '#4a4a55');
+  for (let x = -10; x < W; x += 26) s += R(x, 262, 14, 38, night ? '#2a2c35' : '#5d5648');
+  s += R(0, 268, W, 4, night ? '#8e9aa6' : '#d8d0c0') + R(0, 290, W, 4, night ? '#8e9aa6' : '#d8d0c0');
+  // ホーム
+  s += P(`M0,306 L${W},306 L${W},${H} L0,${H}Z`, night ? '#4a5160' : '#7b7f8c');
+  s += R(0, 306, W, 8, '#e9c64e') + R(0, 314, W, 3, 'rgba(0,0,0,.25)');
+  for (let x = -40; x < W + 80; x += 90) s += L(`M${x},317 L${x - 70},${H}`, 'rgba(0,0,0,.18)', 2);
+  // 柱と駅名標
+  s += R(70, 70, 14, 240, night ? '#3b4252' : '#59606e') + R(40, 60, 74, 12, night ? '#2b3140' : '#444b5a');
+  s += R(450, 160, 120, 44, '#f4f4f0', 'rx="3"') + R(450, 160, 120, 8, '#2b6cb0') + T(510, 194, 22, '朝霧', '#1d2430') + R(508, 204, 4, 106, '#59606e');
+  s += T(510, 154, 9, 'あさぎり', '#e8e8e8', 'font-weight="600"');
+  // ベンチがあった場所（今週は塗装工事）: カラーコーンと青いシート
+  s += P('M232,326 L330,326 L338,345 L224,345Z', '#2d6cb3', 'opacity=".9"');
+  [226, 335].forEach(x => { s += P(`M${x},346 L${x + 8},322 L${x + 16},346Z`, '#f26b21') + R(x + 1, 336, 14, 4, '#fff'); });
+  s += L('M242,324 L322,324', '#f5d94a', 3, 'stroke-dasharray="6 5"');
+  if (withBag) {
+    // 持ち主のいない紺色の鞄
+    s += glow(396, 334, 64, night ? .5 : .4);
+    s += P('M372,338 L420,338 L424,358 L368,358Z', '#1f3a66') + L('M380,338 Q396,312 412,338', '#102447', 4) + R(368, 349, 56, 3, 'rgba(255,255,255,.18)');
+  }
+  return [sky, s];
+}
+
+const ART = {
+  // タイトル: ベンチのないホームに、ぽつんと置かれた鞄
+  title: () => { const [sky, s] = platform(false, true); return scene('title', sky[0], sky[1], s); },
+
+  // 放課後の教室
+  classroom: () => scene('classroom', '#2a3a5c', '#f0b27a',
+    R(0, 0, W, 252, '#d3c6a4') + R(0, 236, W, 16, '#b4a47e') +
+    P('M0,252 L640,252 L640,360 L0,360Z', '#8a6a48') + [0, 1, 2, 3, 4, 5, 6].map(i => L(`M${i * 110 - 40},252 L${i * 130 - 120},360`, 'rgba(0,0,0,.2)', 2)).join('') +
+    // 黒板
+    R(36, 46, 270, 142, '#2c4a3d') + R(30, 40, 282, 8, '#7a5b3e') + R(30, 188, 282, 8, '#7a5b3e') +
+    L('M60,80 L150,80 M60,104 L210,104 M60,128 L120,128 M60,152 L180,152', 'rgba(255,255,255,.55)', 3) + R(230, 188, 40, 5, '#f3f3f3') +
+    // 窓
+    R(372, 34, 238, 170, '#1d2745') + R(378, 40, 226, 158, 'url(#sk-classroom)') + glow(520, 150, 120, .8) + C(520, 150, 24, '#ffe0a8') +
+    skylineIn(378, 604, 198, '#3d3f66', 2, 50) +
+    L('M491,40 V198 M378,119 H604', '#d3c6a4', 5) + R(372, 204, 238, 8, '#b4a47e') +
+    P('M378,198 L604,198 L640,260 L350,260Z', '#ffb870', 'opacity=".16"') +
+    // 机
+    [[90, 292], [200, 296], [330, 300]].map(([x, y]) => R(x, y, 70, 8, '#c9a56a') + R(x + 6, y + 8, 4, 40, '#555') + R(x + 60, y + 8, 4, 40, '#555') + R(x + 14, y - 28, 44, 26, '#d8b97c', 'rx="3"')).join('') +
+    human(250, 342, 1.25, SCHOOL.rin) + human(430, 346, 1.3, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 })),
+
+  // 駅の遺失物取扱所
+  lostfound: () => scene('lostfound', '#9fb0a2', '#c9cdb7',
+    R(0, 0, W, 236, '#b8c2ae') + R(0, 0, W, 34, '#3a4a45') + T(320, 25, 18, '遺失物取扱所', '#f2ecdc', 'letter-spacing="8"') +
+    // 時計
+    C(90, 92, 34, '#f4f1e6') + C(90, 92, 34, 'none', 'stroke="#33403c" stroke-width="5"') + L('M90,92 V70 M90,92 L106,100', '#222', 3) +
+    // 傘の棚（忘れ物）
+    R(470, 62, 150, 8, '#6b5a44') + R(470, 150, 150, 8, '#6b5a44') + R(470, 238, 150, 8, '#6b5a44') +
+    [0, 1, 2, 3, 4].map(i => L(`M${486 + i * 28},70 V140 q0,10 -8,10`, ['#2b4a7a', '#7a2b3a', '#333', '#4b7a5a', '#8a7a2b'][i], 5)).join('') +
+    R(488, 118, 40, 32, '#8f6f4a') + R(540, 122, 52, 28, '#4a6f8f') + R(500, 206, 70, 32, '#c9b28a') +
+    // 駅員
+    human(300, 256, 1.5, { coat: '#2b4161', cap: 1, tie: '#d4ac5a', hair: '#333' }) +
+    // カウンター
+    R(0, 236, W, 124, '#7a5a3a') + R(0, 230, W, 12, '#a07c52') + R(0, 262, W, 3, 'rgba(0,0,0,.25)') +
+    R(180, 150, 6, 86, '#555') + R(420, 150, 6, 86, '#555') +
+    // 台の上の鞄と封筒
+    glow(300, 226, 70, .35) + P('M262,230 L338,230 L343,206 L257,206Z', '#1f3a66') + L('M274,206 Q300,170 326,206', '#102447', 5) +
+    R(372, 222, 34, 10, '#f6f2e6') + R(372, 222, 34, 2, '#d8d0bc')),
+
+  // ベンチが撤去されたホーム（夕方）
+  platform: () => { const [sky, s] = platform(false, false); return scene('platform', sky[0], sky[1], s + human(380, 340, 1.1, SCHOOL.rin) + human(440, 342, 1.1, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 })); },
+
+  // 夜のホーム
+  platform_night: () => { const [sky, s] = platform(true, false); return scene('platform_night', sky[0], sky[1], s +
+    glow(150, 290, 150, .5) + P('M0,236 L130,262 L130,300 L0,300Z', '#1a2236', 'opacity=".0"') +
+    human(360, 342, 1.15, SCHOOL.rin) + human(420, 344, 1.15, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 })); },
+
+  // 商店街のアーケード
+  town: () => {
+    const wall = (x0, x1, t0, t1, fill, left) => {
+      const yt = x => 20 + (x / 230) * 100, yb = x => 330 - (x / 230) * 105;
+      const a = yt(x0) + (yb(x0) - yt(x0)) * t0, b = yt(x0) + (yb(x0) - yt(x0)) * t1;
+      const c = yt(x1) + (yb(x1) - yt(x1)) * t1, d = yt(x1) + (yb(x1) - yt(x1)) * t0;
+      const X0 = left ? x0 : W - x0, X1 = left ? x1 : W - x1;
+      return P(`M${X0},${a} L${X0},${b} L${X1},${c} L${X1},${d}Z`, fill);
+    };
+    let s = R(230, 118, 180, 110, '#f3b27a') + glow(320, 170, 110, .9) + skylineIn(232, 408, 226, '#6c5a7a', 5, 40);
+    s += P('M0,0 L640,0 L640,20 L410,118 L230,118 L0,20Z', '#33424f');
+    for (let i = 0; i <= 8; i++) s += L(`M${i * 80},0 L${320 + (i * 80 - 320) * .3},118`, 'rgba(255,255,255,.12)', 2);
+    s += P('M0,20 L230,118 L230,228 L0,332Z', '#8a6a52') + P('M640,20 L410,118 L410,228 L640,332Z', '#7a5a4c');
+    const cols = ['#e6c27a', '#7fb3a2', '#d98a8a', '#9aa7d4'];
+    for (let i = 0; i < 4; i++) {
+      const x0 = i * 57, x1 = (i + 1) * 57 - 5;
+      s += wall(x0, x1, .30, .86, '#26323c', true) + wall(x0, x1, .12, .28, cols[i], true);
+      s += wall(x0, x1, .30, .86, '#26323c', false) + wall(x0, x1, .12, .28, cols[(i + 2) % 4], false);
+      s += wall(x0 + 6, x1 - 6, .36, .78, '#ffd98a', true).replace('/>', ' opacity=".75"/>') + wall(x0 + 6, x1 - 6, .36, .78, '#ffd98a', false).replace('/>', ' opacity=".6"/>');
+    }
+    s += P('M0,332 L230,228 L410,228 L640,332 L640,360 L0,360Z', '#a89a85');
+    for (let i = -4; i <= 4; i++) s += L(`M${320 + i * 40},228 L${320 + i * 150},360`, 'rgba(0,0,0,.16)', 2);
+    for (let i = 0; i < 6; i++) { const y = 240 + i * i * 4 + i * 8; s += L(`M${320 - (y - 228) * 2},${y} L${320 + (y - 228) * 2},${y}`, 'rgba(0,0,0,.1)', 1.5); }
+    // 吊り提灯
+    [[120, 52], [240, 92], [400, 92], [520, 52], [320, 104]].forEach(([x, y]) => { s += glow(x, y + 12, 26, .9) + C(x, y + 12, 8, '#f26b4a') + R(x - 1, y - 4, 2, 8, '#555'); });
+    s += T(320, 140, 17, 'あさぎり商店街', '#f2ecdc', 'letter-spacing="3"');
+    s += human(330, 262, .55, { coat: '#6a5a8a', hair: '#333' }) + human(300, 270, .62, { coat: '#8a4a4a', hair: '#4a3a2a', skirt: 1 }) + human(420, 300, .9, { coat: '#3a4a3a', hair: '#222' });
+    s += human(250, 345, 1.2, SCHOOL.rin) + human(190, 348, 1.2, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 });
+    return scene('town', '#2a2f52', '#f0a56e', s);
+  },
+
+  // キリヤマ電器（店先）
+  shop: () => scene('shop', '#27325a', '#f0a56e',
+    glow(520, 110, 140, .5) + skyline(206, '#3b3b5e', 4) +
+    R(0, 206, W, 154, '#8d8b84') + R(0, 206, W, 8, '#6a6862') +
+    R(60, 76, 470, 190, '#2e5a63') + R(60, 76, 470, 46, '#1f3d44') + T(295, 110, 28, 'キリヤマ電器', '#ffe7a8', 'letter-spacing="6"') +
+    R(60, 122, 470, 6, '#d4ac5a') +
+    R(84, 138, 300, 112, '#101c24') + R(88, 142, 292, 104, '#ffe6b0', 'opacity=".5"') +
+    // 展示のスピーカー
+    [[110, 100, 70], [200, 150, 50], [260, 110, 76]].map(([x, y, h]) => R(x, 246 - h, 54, h, '#262626', 'rx="3"') + C(x + 27, 246 - h * .65, 15, '#555') + C(x + 27, 246 - h * .65, 7, '#888') + C(x + 27, 246 - h * .22, 9, '#555')).join('') +
+    R(330, 160, 44, 70, '#222') + R(334, 164, 36, 52, '#6ab0d8') + R(334, 164, 36, 14, '#e0b84a') +
+    R(404, 138, 100, 112, '#223138') + R(410, 144, 88, 100, '#e8cf94', 'opacity=".25"') +
+    R(0, 266, W, 94, '#b3ada0') + [0, 1, 2, 3].map(i => L(`M${i * 180},266 L${i * 200 - 60},360`, 'rgba(0,0,0,.15)', 2)).join('') +
+    R(540, 40, 8, 230, '#4a4a52') + L('M548,60 L640,70', '#333', 2) +
+    human(450, 300, 1.35, { coat: '#3d3d3d', apron: '#3f7f8f', white: 1, band: 1, hair: '#ddd' }) +
+    human(220, 346, 1.25, SCHOOL.rin) + human(150, 350, 1.25, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 })),
+
+  // 喫茶カノープス
+  cafe: () => scene('cafe', '#2b1b12', '#4a2f1d',
+    R(0, 0, W, 250, '#4b3020') + L('M0,70 H640 M0,140 H640', 'rgba(255,255,255,.05)', 2) +
+    // 窓（夕暮れ）
+    R(30, 40, 150, 140, '#1d2745') + R(36, 46, 138, 128, '#e9a06c') + skylineIn(36, 174, 174, '#3d3f66', 8, 40) + L('M105,46 V174 M36,110 H174', '#2b1b12', 5) +
+    T(105, 100, 13, 'CAFÉ', '#2b1b12', 'transform="scale(-1,1) translate(-210,0)" opacity=".5"') +
+    // 棚とカップ
+    R(250, 70, 360, 8, '#7a5a3a') + R(250, 140, 360, 8, '#7a5a3a') +
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => R(262 + i * 34, 52, 18, 18, ['#f2ecdc', '#c9a56a', '#7fb3a2'][i % 3], 'rx="3"') + R(262 + i * 34, 122, 18, 18, ['#c9a56a', '#f2ecdc', '#d98a8a'][i % 3], 'rx="3"')).join('') +
+    // ペンダントライト
+    [330, 450, 570].map(x => L(`M${x},0 V40`, '#222', 2) + P(`M${x - 22},62 Q${x},28 ${x + 22},62Z`, '#2b2b2b') + glow(x, 70, 70, .75)).join('') +
+    // マスター
+    human(430, 264, 1.5, { coat: '#e8e4d8', white: 1, apron: '#5a3a24', hair: '#ddd' }) +
+    // サイフォン
+    C(560, 214, 14, 'rgba(255,255,255,.5)') + C(560, 190, 9, 'rgba(255,255,255,.4)') + L('M560,200 V206', '#999', 2) +
+    // カウンター
+    R(0, 250, W, 110, '#6b4630') + R(0, 244, W, 12, '#9a6f48') +
+    [60, 190, 320].map(x => R(x, 300, 10, 60, '#222') + C(x + 5, 296, 24, '#3a2a22')).join('') +
+    // テーブルのカップ
+    R(480, 262, 36, 18, '#f2ecdc', 'rx="4"') + R(540, 262, 36, 18, '#f2ecdc', 'rx="4"') + L('M486,258 q6,-10 0,-18 M552,258 q6,-10 0,-18', 'rgba(255,255,255,.4)', 2)),
+
+  // 校門（夕方／朝）
+  school_gate: () => gate(false),
+  school_gate_morning: () => gate(true),
+
+  // 生徒会室
+  council: () => councilRoom(false),
+  council_full: () => councilRoom(true),
+
+  // 職員室
+  staff: () => scene('staff', '#cfd6cf', '#aab4ae',
+    R(0, 0, W, 250, '#d9ddd2') + R(0, 0, W, 30, '#b5bdb2') + [90, 280, 470].map(x => R(x, 8, 110, 8, '#fffbe6')).join('') +
+    R(430, 50, 170, 130, '#1c2540') + R(436, 56, 158, 118, '#26335a') + L('M515,56 V174', '#d9ddd2', 4) +
+    // 鍵ボックスと貸出簿
+    R(40, 60, 190, 130, '#5a636a') + R(48, 68, 174, 114, '#7a858c') +
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => C(64 + (i % 6) * 28, 92 + Math.floor(i / 6) * 42, 3, '#222') + R(60 + (i % 6) * 28, 98 + Math.floor(i / 6) * 42, 8, 16, '#d4ac5a')).join('') +
+    R(250, 96, 90, 112, '#efe7d2') + R(256, 102, 78, 6, '#7d2f39') + [0, 1, 2, 3, 4, 5, 6].map(i => L(`M260,${118 + i * 12} H328`, '#9a937f', 2)).join('') +
+    P('M0,250 L640,250 L640,360 L0,360Z', '#8d8f88') +
+    [60, 250, 440].map(x => R(x, 270, 130, 12, '#a98c5e') + R(x + 8, 282, 6, 60, '#666') + R(x + 116, 282, 6, 60, '#666') + R(x + 30, 236, 70, 34, '#2b3036') + R(x + 34, 240, 62, 26, '#6aa6d4', 'opacity=".7"')).join('') +
+    human(540, 300, 1.15, { coat: '#6a6a72', hair: '#555' }) + human(190, 348, 1.2, SCHOOL.rin) + human(120, 350, 1.2, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 })),
+
+  // 車内（終点まで…）
+  train: () => scene('train', '#0b1224', '#162143',
+    R(0, 0, W, 360, '#d9d4c2') + R(0, 0, W, 40, '#c4bfae') +
+    R(40, 60, 560, 170, '#0b1020') + [0, 1, 2, 3].map(i => R(52 + i * 140, 70, 128, 150, '#101a38') + [0, 1, 2, 3, 4, 5, 6].map(k => glow(60 + i * 140 + k * 17, 130 + (k * 37) % 70, 18, .8)).join('')).join('') +
+    R(40, 60, 560, 6, '#8a8676') + R(40, 224, 560, 6, '#8a8676') + R(262, 14, 116, 24, '#222') + T(320, 33, 16, '終点', '#ffb84a', 'letter-spacing="6"') +
+    [90, 200, 310, 420, 530].map(x => L(`M${x},40 V70`, '#777', 2) + `<circle cx="${x}" cy="82" r="10" fill="none" stroke="#777" stroke-width="3"/>`).join('') +
+    R(0, 246, W, 114, '#8a2f3a') + R(0, 238, W, 12, '#6e2530') + R(0, 300, W, 4, 'rgba(0,0,0,.3)') +
+    R(0, 330, W, 30, '#555a63') +
+    human(310, 346, 1.45, SCHOOL.rin) +
+    R(0, 298, W, 62, '#7a2833') + R(0, 296, W, 4, '#9a3a46') +
+    T(380, 160, 24, 'Zzz…', '#f2ecdc', 'opacity=".8"') +
+    R(288, 290, 44, 26, '#efe6cf', 'transform="rotate(-6 310 303)"') + L('M296,298 H322 M296,304 H318', '#9a937f', 2)),
+
+  // 新聞部の部室
+  news: () => scene('news', '#2a3a5c', '#c4b290',
+    R(0, 0, W, 250, '#cdbf9f') + R(0, 250, W, 110, '#8a6a48') +
+    R(40, 36, 330, 170, '#a98c5e') + R(46, 42, 318, 158, '#e9dfc6') +
+    R(60, 56, 290, 52, '#b3262d') + T(205, 96, 38, '号外', '#fff4d8', 'letter-spacing="14"') +
+    [0, 1, 2, 3].map(i => L(`M64,${126 + i * 16} H ${200 + (i % 2) * 120}`, '#7a7160', 3)).join('') + R(250, 124, 90, 64, '#9fb2c0') +
+    R(410, 50, 190, 120, '#1c2540') + R(416, 56, 178, 108, '#e08a52') + glow(505, 120, 80, .7) +
+    R(380, 236, 240, 18, '#b99a6a') + R(396, 254, 8, 70, '#666') + R(596, 254, 8, 70, '#666') +
+    R(440, 196, 100, 40, '#2b3036') + R(446, 202, 88, 28, '#7ab4e0') +
+    human(300, 346, 1.35, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 }) + human(200, 346, 1.35, SCHOOL.rin))
+};
+
+function gate(morning) {
+  const a = morning ? ['#9ec7e6', '#fbe7d0'] : ['#2b3b66', '#f3a870'];
+  let s = '';
+  if (morning) s += glow(110, 190, 130, .7) + C(110, 190, 22, '#fff2cc');
+  else s += glow(500, 210, 150, .8) + C(500, 210, 24, '#ffe0a8');
+  s += skyline(232, morning ? '#8aa0bc' : '#3d3f66', 6);
+  // 校舎
+  s += R(100, 112, 440, 150, morning ? '#e8e2d2' : '#cfc3a8') + R(100, 104, 440, 10, '#8c8572');
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 10; i++) s += R(112 + i * 43, 126 + r * 44, 30, 28, morning ? '#7fa6c9' : '#e9a06c');
+  s += R(280, 56, 80, 56, morning ? '#e8e2d2' : '#cfc3a8') + C(320, 84, 20, '#f4f1e6') + C(320, 84, 20, 'none', 'stroke="#555" stroke-width="3"') + L('M320,84 V70 M320,84 L330,90', '#222', 2.5);
+  s += R(300, 214, 40, 48, '#5d4a3a');
+  // 地面と校門
+  s += R(0, 262, W, 98, morning ? '#b6b2a4' : '#8f8a7c');
+  s += P('M280,262 L360,262 L430,360 L210,360Z', morning ? '#d6d0bf' : '#a79f8c');
+  s += R(110, 240, 28, 120, '#6b6f78') + R(502, 240, 28, 120, '#6b6f78') + R(104, 232, 40, 12, '#555a64') + R(496, 232, 40, 12, '#555a64');
+  s += R(140, 270, 360, 5, '#555a64') + R(140, 276, 8, 30, '#555a64');
+  s += R(78, 296, 70, 40, '#e9e4d0', 'rx="2"') + T(113, 322, 14, '朝霧高校', '#222');
+  // 銀杏
+  [[40, 212, 60], [596, 218, 66], [200, 232, 38]].forEach(([x, y, r]) => { s += R(x - 5, y, 10, 90, '#4a3a2a') + C(x, y - 10, r, morning ? '#e6c24a' : '#d9a83a') + C(x - r * .5, y + 6, r * .6, '#efc956') + C(x + r * .5, y + 6, r * .6, '#c99a30'); });
+  for (let i = 0; i < 16; i++) s += P(`M${(i * 97 + 20) % W},${250 + (i * 41) % 100} q6,-8 12,0 q-6,8 -12,0Z`, '#e6c24a', 'opacity=".85"');
+  if (morning) s += human(330, 346, 1.2, { long: 0, pony: 1, hair: '#6b4a3a', rib: '#8b2b3a', skirt: 1, pants: '#2a3344' });
+  return scene(morning ? 'gate_m' : 'gate', a[0], a[1], s);
+}
+
+function councilRoom(full) {
+  let s = R(0, 0, W, 252, '#d7dccf') + R(0, 0, W, 30, '#b8bfb2') + [100, 300, 500].map(x => R(x, 8, 100, 8, '#fffbe6')).join('');
+  s += R(30, 50, 230, 150, '#1c2540') + R(36, 56, 218, 138, '#2b3b66') + glow(160, 170, 90, .35) + L('M145,56 V194 M36,125 H254', '#d7dccf', 4);
+  // ロッカー（ひとつだけ少し開いている）
+  s += R(300, 56, 150, 160, '#7a858c');
+  for (let i = 0; i < 3; i++) s += R(304 + i * 49, 60, 46, 152, '#8e999f') + R(340 + i * 49, 130, 4, 12, '#333') + R(308 + i * 49, 70, 24, 4, '#6b757a');
+  s += P('M402,60 L440,70 L440,206 L402,212Z', '#6b757a') + R(404, 70, 30, 130, '#252d32', 'opacity=".5"');
+  // ホワイトボード
+  s += R(470, 60, 140, 96, '#f6f6f2') + R(470, 60, 140, 5, '#8c8c8c') + L('M482,86 H590 M482,104 H570 M482,122 H596', '#6a8fb8', 3);
+  s += R(0, 252, W, 108, '#8d8f88');
+  // 長机
+  s += R(110, 276, 420, 14, '#b08a58') + R(126, 290, 8, 56, '#666') + R(506, 290, 8, 56, '#666') + R(180, 262, 60, 14, '#efe7d2') + R(330, 264, 70, 12, '#efe7d2') + R(260, 270, 16, 6, '#d4ac5a');
+  if (full) {
+    s += human(110, 330, 1.2, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 });
+    s += human(210, 292, 1.15, { hair: '#222', glasses: 1, tie: '#3f8f5b' });
+    s += human(540, 340, 1.4, { hair: '#2a2430', tie: '#7d2f39', arm: 'cross' }) + R(528, 276, 24, 8, '#7d2f39');
+    s += human(430, 296, 1.15, { pony: 1, hair: '#6b4a3a', rib: '#8b2b3a', skirt: 1 });
+    s += human(320, 350, 1.5, SCHOOL.rin);
+    s += R(110, 286, 420, 8, 'rgba(0,0,0,.0)');
+  } else {
+    s += human(250, 346, 1.3, SCHOOL.rin) + human(190, 350, 1.3, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 });
+  }
+  return scene(full ? 'council_full' : 'council', '#2b3b66', '#cfd8d0', s);
+}
+
+/* ---------- 2) 第1話の物語「名前のない鞄」 ----------
+   各場面の書き方（ここを書き足せば物語が増えます）
+     art     : 挿絵の名前（ART の中のどれか）
+     text    : 文章の配列。関数 f=>[...] にすると、手がかりに応じて文を変えられる
+               「名前：「せりふ」」と書くと、名前が小さく表示される
+     set/add : その場面に入ったときのフラグ操作（set=値を入れる, add=数を足す）
+     choices : 選択肢。t=表示文, to=行き先(場面id。f=>... で分岐もできる),
+               set/add=選んだ時のフラグ操作, if=表示条件
+     end     : 結末にしたい場面だけ {title, kind, carry}  carry=次の話へ引き継ぐ内容
+   ================================================================= */
+const KIND = { true: '真結末', good: '良き結末', bad: '悲しき結末', funny: '珍結末', secret: '隠し結末' };
+const RANK = { secret: 5, true: 4, good: 3, funny: 1, bad: 0 };   // 引き継ぎに使う「いちばん良い結末」の順位
+
+const stationDone = f => f.seen_env && f.seen_ribbon && f.seen_bench;
+
+const EP1 = {
+  SC: {
+    /* ----- 序 ----- */
+    prologue: {
+      art: 'classroom',
+      text: [
+        '十一月、第二木曜日の放課後。朝霧高校二年B組の窓は、夕焼けの色に染まっていた。',
+        '私は水無月凛。ここ半年、なぜか「困ったら水無月に」と言われるようになった、ごく普通の高校二年生である。',
+        '教室では、先週の文化祭の話題がまだ尾を引いている。――模擬店の売上金十八万二千円が、生徒会室のロッカーから消えたのだ。\n疑われているのは、鍵を預かっていた会計の倉田くん。副会長の久我先輩が「彼しかいない」と言い切ったせいで、噂は日ごとに膨らんでいる。',
+        '扉が勢いよく開いた。幼なじみで新聞部の小早川陽太が、カメラを揺らして飛び込んでくる。',
+        '陽太：「凛、大ニュース！ 駅の遺失物取扱所に、変な鞄が届いてるんだ。持ち主不明で、中身がちょっとおかしいらしい」',
+        '凛：「…事実を並べましょう。感想は、そのあとで。変、とは具体的に何ですか」',
+        '陽太：「それが、駅員さんが教えてくれないんだよ。『高校生が首を突っ込むな』って。でも、凛なら話を聞かせてもらえる気がしてさ」',
+        '窓の外では、夕陽があと小一時間で沈もうとしていた。鞄の話が、妙に胸にひっかかった。'
+      ],
+      choices: [
+        { t: '陽太と駅へ向かう', to: 'station' },
+        { t: '関係のない話だ。今日はまっすぐ帰る', to: 'end_pass' }
+      ]
+    },
+    end_pass: {
+      art: 'school_gate',
+      text: [
+        '私は首を振り、鞄を肩にかけた。\n凛：「また今度」',
+        '陽太は肩を落としたが、すぐに笑って手を振った。',
+        'その鞄が何だったのかを知ったのは、一週間後の校内新聞だった。\n「文化祭会計・倉田蒼くん、無期限の登校自粛」――。',
+        'あの日、駅へ行っていれば。私はしばらく、その見出しが頭から離れなかった。'
+      ],
+      end: { title: '見送った鞄', kind: 'bad', carry: { note: ['凛は、最初の一歩を踏み出せなかった。'] } }
+    },
+
+    /* ----- 駅の遺失物取扱所 ----- */
+    station: {
+      art: 'lostfound',
+      set: { met_yoshimura: true },
+      text: [
+        '朝霧駅は、学校から歩いて五分。改札のわきの小さな窓口に、「遺失物取扱所」の札が下がっている。',
+        '吉村：「…おや、高校生か。ここは見学する場所じゃないよ」\n応対に出たのは、制帽の下で眉を寄せた中年の駅員、吉村さんだった。',
+        '陽太：「新聞部の取材です！ ついでに、こっちは名探偵の水無月凛さん」',
+        '凛：「その肩書きは初耳です。…吉村さん、昨日届いた鞄について、少しだけ教えていただけませんか。無理に中身を見せてほしいとは言いません」',
+        '吉村さんは周囲を見回し、ため息をついた。\n吉村：「…ここだけの話だぞ。この鞄は、明日の朝九時に交番へ引き渡す決まりだ。それまでなら、話くらいはしよう」',
+        '台の上に、紺色の無地のトートバッグがひとつ。持ち手に、タグも名札もついていない。',
+        '時間は、今夜かぎり。私は手帖を開いた。'
+      ],
+      choices: [{ t: '話を聞きはじめる', to: 'station_hub' }]
+    },
+    station_hub: {
+      art: 'lostfound',
+      text: f => stationDone(f)
+        ? ['鞄について聞けることは、すべて聞いた。', '陽太：「次は、どこから当たる？」']
+        : ['凛：「何から確かめましょう」'],
+      choices: [
+        { t: '鞄の中身を見せてもらう', to: 'st_bag', if: f => !f.seen_env },
+        { t: '鞄を届けた人のことを聞く', to: 'st_who', if: f => !f.seen_ribbon },
+        { t: '鞄が見つかった場所を、詳しく聞く', to: 'st_bench', if: f => !f.seen_bench },
+        { t: '駅を出て、調べに行く', to: 'town', if: stationDone }
+      ]
+    },
+    st_bag: {
+      art: 'lostfound',
+      set: { seen_env: true, clue_env: true },
+      text: [
+        '吉村：「規則で、中身はもう確認してある。…ほら」',
+        '鞄の中には、封筒がひとつ。それだけだった。',
+        '中身は、一万円札が十五枚。無地の封筒で、名前はない。ただ、封じ目の裏に、鉛筆で「182,000」と書いた跡があり、斜線で消されている。',
+        '陽太：「十五万円…！ でも、なんで消した数字が『182,000』なんだ？」',
+        '私は、頭の中の数字を探った。――十八万二千円。先週、生徒会室から消えた売上金と、同じ額だ。',
+        '凛：「十八万二千円から、十五万円を引くと三万二千円。…足りない分が、あるのですね」',
+        '陽太：「えっ、これ、まさか！」\n凛：「断定はまだ早いです。ただ、偶然にしては、数字が揃いすぎています」'
+      ],
+      choices: [{ t: '手帖に書き留める', to: 'station_hub' }]
+    },
+    st_who: {
+      art: 'lostfound',
+      set: { seen_ribbon: true, clue_ribbon: true },
+      text: [
+        '吉村：「届けに来たのは、昨日の五時四十分ごろ。高校生の女の子だ。朝霧高校の制服だったな」',
+        '吉村：「『見つけました』と言って、名乗らずに帰っていった。深々とお辞儀をする、礼儀正しい子だったよ」',
+        '陽太：「顔は？」\n吉村：「うつむきがちでね、よく見ていない。ただ――胸のリボンは、えんじ色だった」',
+        '朝霧高校のリボンは、学年ごとに色が違う。一年は青、二年は緑、そして三年は、えんじ。',
+        '凛：「三年生の女子生徒、ということですね」',
+        '陽太：「じゃあ、倉田くんは二年の男子だから…関係ない？」\n凛：「『届けた人』と『持ち主』が同じとは限りません。決めつけるのは、まだ早いです」'
+      ],
+      choices: [{ t: '手帖に書き留める', to: 'station_hub' }]
+    },
+    st_bench: {
+      art: 'platform',
+      set: { seen_bench: true, clue_bench: true },
+      text: [
+        '凛：「その方は、鞄をどこで見つけたと言っていましたか」\n吉村：「ホームのベンチだ。『ベンチに置いてありました』とな」',
+        '私たちは、念のためホームへ出てみた。夕陽の中、線路の向こうまで空いている。',
+        '陽太：「…あれ？ ベンチ、ないよ」',
+        '吉村：「ああ、今週は塗装工事でな。月曜から、全部撤去されてる。青いシートが敷いてあるだろう」',
+        '吉村さんの顔が、みるみる曇った。\n吉村：「…あの子は、どこで見つけたんだ？」',
+        '凛：「『ベンチにあった』は、嘘です。そして、わざわざ嘘をついてまで鞄を届けた人は、おそらく、持ち主本人か、持ち主を知る人」',
+        '凛：「ただの拾い主なら、嘘をつく理由がありませんから」'
+      ],
+      choices: [{ t: '窓口へ戻る', to: 'station_hub' }]
+    },
+
+    /* ----- 町（行き先の選択） ----- */
+    town: {
+      art: 'town',
+      text: f => (f.visited_shop || f.visited_cafe || f.visited_school)
+        ? (f.visited_shop && f.visited_cafe && f.visited_school
+          ? ['三か所とも、回った。手帖の文字を、頭の中で順番に並べ直す。']
+          : ['さて、次はどこへ行こう。夜の商店街の灯りが、少しずつ増えていく。'])
+        : [
+          '駅を出ると、空は茜色から藍へ移りかけていた。',
+          '凛：「足りない三万二千円。その使い道が分かれば、持ち主に近づけます」',
+          '陽太：「そういえばさ。文化祭のステージのスピーカー、商店街の電器屋さんから借りたやつだったんだ。ライブ中に煙が出たって、噂になってた」',
+          '凛：「…三万二千円。修理代としては、ありそうな額ですね」',
+          '行ける場所は三つ。商店街の電器店、喫茶店「カノープス」、そして学校。\n鞄は、明日の朝九時に交番へ渡される。時間は、あまりない。'
+        ],
+      choices: [
+        { t: '商店街の電器店を訪ねる', to: 'shop', if: f => !f.visited_shop },
+        { t: '喫茶店「カノープス」へ入る', to: 'cafe', if: f => !f.visited_cafe },
+        { t: '学校へ戻る', to: 'school', if: f => !f.visited_school },
+        { t: '手がかりは揃った。関係者を集めて、推理を話す', to: 'gather', if: f => f.clue_repair && f.clue_ledger },
+        { t: '駅へ戻り、電車の座席に座って、静かに考えをまとめる', to: 'end_terminus' },
+        { t: '調べるのはここまで。先生にすべて報告して、任せる', to: 'end_report' }
+      ]
+    },
+
+    /* ----- 電器店 ----- */
+    shop: {
+      art: 'shop',
+      set: { visited_shop: true, met_kiriyama: true, clue_repair: true },
+      text: [
+        'あさぎり商店街の中ほどに、「キリヤマ電器」はあった。ガラス越しに、大小のスピーカーが並んでいる。',
+        '店主の桐山さんは、タオルを頭に巻いた、がっしりした老人だった。',
+        '桐山：「文化祭の機材のことかい？ ああ、ステージ用のスピーカーなら、ほれ、そこで直したところだ」',
+        '凛：「壊れてしまったのですか」\n桐山：「ライブの最中にな。ケーブルの接触不良で、中が焦げちまった。修理代は三万二千円」',
+        '陽太：「三万二千円！ 凛、ぴったりだ！」\n凛：「陽太、声が大きいです」',
+        '桐山：「不思議な話でな。修理が終わる前に、代金をもう払っていった子がいる。ちょうど三万二千円を、百円玉と五百円玉だけで。ずっしり重かったよ」',
+        '桐山：「顔は忘れたが、声に覚えがあってな。文化祭のアナウンスをしていた、三年の女の子だ。『ごめんなさい』と、何度も頭を下げていた」',
+        '桐山：「俺は、子どもを叱るつもりなんぞ、はなからなかったんだがなあ」',
+        '私は、頭の中で整理した。\n・修理代は三万二千円。封筒に足りなかった額と、同じ。\n・支払いは、百円玉と五百円玉ばかり。\n・払ったのは、アナウンスをしていた三年生の女子。',
+        '百円玉ばかり、という点が引っかかる。模擬店の売上金なら、小銭が多いはずだ。――けれど、まだ推測にすぎない。'
+      ],
+      choices: [{ t: '礼を言って、店を出る', to: 'town' }]
+    },
+
+    /* ----- 喫茶店 ----- */
+    cafe: {
+      art: 'cafe',
+      set: { visited_cafe: true, met_otaki: true, clue_motive: true },
+      text: [
+        '商店街の角に、喫茶「カノープス」はあった。ランプの灯りが、ガラスの向こうでやわらかく揺れている。',
+        '店主の大滝さんは、白い口ひげを整えながら、静かにサイフォンを見つめていた。',
+        '大滝：「いらっしゃい。…おや、噂の探偵さんだ。制服がよく似合うね」',
+        '凛：「恐縮です。ひとつ、うかがってもよろしいでしょうか。文化祭のあと、この商店街で、元気のない三年生を見かけませんでしたか」',
+        '大滝さんは、カップを拭く手を止めた。\n大滝：「…ひとり、いるね。うちの常連の、文化祭の実行委員長の子だ」',
+        '大滝：「文化祭の夜、窓際の席で、冷めたコーヒーをずっと見つめていた。あの子は優等生でね。人に頼るのが、苦手なんだ」',
+        '大滝：「昔、この商店街で学校に機材を貸したことがあってな。壊れて、弁償でもめた。それ以来『壊したら、もう貸さない』が、暗黙の決まりになっている。…あの子も、それを知っていたはずだ」',
+        '陽太：「じゃあ、スピーカーを壊して、焦っちゃったのかな」\n凛：「推測は、まだ早いです。ただ、動機の輪郭は、見えてきました」'
+      ],
+      choices: [
+        { t: '大滝さんに、ひとつ問いかけてみる', to: 'cafe_talk', if: f => !f.pondered },
+        { t: '礼を言って、店を出る', to: 'town' }
+      ]
+    },
+    cafe_talk: {
+      art: 'cafe',
+      set: { pondered: true },
+      text: [
+        '凛：「大滝さん。もし、誰かが隠している真実を、私が見つけてしまったら。それを本人に突きつけることは、正しいことでしょうか」',
+        '大滝さんは、ゆっくりと豆を挽きながら答えた。\n大滝：「むずかしい問いだ。…真実は、薬に似ているよ。量と時を間違えれば、毒になる」',
+        '大滝：「けれど、薬を飲まなければ治らない病気もある。だから、大事なのは、誰のための真実か、じゃないかな」',
+        '大滝：「罰するためか。それとも、救うためか」',
+        '私は、冷めかけたコーヒーを見つめた。\n誰のための真実か。――その言葉を、手帖の端に書き留めた。'
+      ],
+      choices: [{ t: '礼を言って、店を出る', to: 'town' }]
+    },
+
+    /* ----- 学校 ----- */
+    school: {
+      art: 'school_gate',
+      set: { visited_school: true, met_kuga: true },
+      text: [
+        '校門をくぐるころには、空は紺色に変わっていた。部活の声が、遠くで小さくなっていく。',
+        '生徒会室の前に、久我先輩が腕を組んで立っていた。三年、生徒会副会長。学年首席。いつも正しく、いつも冷たい人だ。',
+        '久我：「水無月か。駅の鞄の件で、新聞部が走り回っていると聞いた」',
+        '久我：「無駄だ。売上金を盗んだのは倉田。鍵を持っていたのは彼だけだ。他の可能性など、論理的にありえない」',
+        '陽太：「でも先輩、まだ本人の話も、ちゃんと聞いてないじゃないですか」\n久我先輩は、返事をしなかった。'
+      ],
+      choices: [] // 下で school_hub と共有する
+    },
+    school_hub: {
+      art: 'school_gate',
+      text: f => f.clue_ledger
+        ? ['調べることは、もう残っていない気がする。']
+        : ['廊下の窓の外は、すっかり暗い。\n凛：「次は、どうしましょう」'],
+      choices: []
+    },
+    talk_kura: {
+      art: 'council',
+      set: { talked_kura: true, clue_kura: true, met_kura: true },
+      text: [
+        '生徒会室の隅の席に、倉田蒼くんが座っていた。二年生、会計。眼鏡の奥の目が、赤い。',
+        '倉田：「…水無月さん。僕じゃ、ありません」',
+        '倉田：「あの日、売上金は三時半に数えて、ロッカーに入れて、鍵をかけました。鍵は、ずっとここに」\n彼は、首から下げた小さな鍵を握りしめた。',
+        '凛：「そのロッカーを開けられる鍵は、他にもありますか」',
+        '倉田：「予備が一本、職員室の鍵ボックスにあります。借りるときは、貸出簿に名前を書くことになっていて」',
+        '陽太：「それだ！ 貸出簿！」',
+        '倉田：「でも、久我先輩は、僕が自分で開けたと言っています。僕の言葉は、誰も信じてくれなくて」',
+        '握りしめた鍵の跡が、手のひらに赤く残っていた。この数日、ずっと握っていたのだろう。',
+        '凛：「事実を調べます。結論は、そのあとで。…約束します」'
+      ],
+      choices: [{ t: '生徒会室を出る', to: 'school_hub' }]
+    },
+    tell_kuga: {
+      art: 'council',
+      set: { told_kuga: true },
+      add: { trust_kuga: 1 },
+      text: [
+        '私は、久我先輩に鞄のことを話した。駅の窓口、無地の封筒、そして十五万円。',
+        '久我先輩の眉が、ほんのわずかに動いた。\n久我：「…十五万。そうか、戻ってきたのか」',
+        '久我：「その話、他言するな。倉田が自分で戻したのなら、それは自白と同じだ」',
+        '凛：「倉田さんが戻したのかどうかは、まだ分かりません。先輩は、なぜそう断言できるのですか」',
+        '久我：「論理だ。鍵を持っていたのは、あいつだけ。…それ以上、私に聞くな」',
+        '声が、いつもより少しだけ硬かった。何かを知っていて、何かを隠している。――そんな気がした。'
+      ],
+      choices: [
+        { t: '届けた人のリボンの色まで、話してみる', to: 'tell_kuga2', if: f => f.seen_ribbon },
+        { t: 'ここまでにしておく', to: 'school_hub' }
+      ]
+    },
+    tell_kuga2: {
+      art: 'council',
+      set: { told_kuga2: true },
+      add: { trust_kuga: 1 },
+      text: [
+        '凛：「届けたのは、えんじ色のリボンの女子生徒でした。ベンチがないのに、ベンチにあったと言ったそうです」',
+        '久我先輩は、長いあいだ黙っていた。そして、ごく小さな声で言った。',
+        '久我：「…水無月。君は、思っていたより、まともな探偵のようだ」',
+        '久我：「覚えておこう。君のことを」',
+        '先輩は、それきり背を向けた。けれど、その肩から、少しだけ力が抜けたように見えた。'
+      ],
+      choices: [{ t: '生徒会室の前を離れる', to: 'school_hub' }]
+    },
+    ledger: {
+      art: 'staff',
+      set: { clue_ledger: true, met_seto: true },
+      text: [
+        '職員室は、夕刻の静けさの中にあった。入口の壁に、鍵ボックスと「鍵貸出簿」が掛かっている。',
+        '当直の先生は、事情を話すと、少し迷ってから貸出簿を見せてくれた。\n「見るだけだよ。…倉田のためなら、先生も力になりたい」',
+        '十一月二日、土曜日。ページをめくる。――十五時四十分、「生徒会室ロッカー予備鍵」。借りた人の名前は「瀬戸」。返却は十六時十分。',
+        '陽太：「瀬戸…実行委員長の、瀬戸結衣先輩だ！ 三年の！」',
+        '凛：「備考欄には『看板の回収』とあります。ただ、三十分もかかる作業でしょうか」',
+        '私は、手帖に書いた。\n――三年。女子。予備鍵を借りた人。アナウンスの声。'
+      ],
+      choices: [{ t: '職員室を出る', to: 'school_hub' }]
+    },
+
+    /* ----- 推理の披露 ----- */
+    gather: {
+      art: 'council_full',
+      set: { met_seto: true },
+      text: [
+        '生徒会室に、全員が集まった。',
+        '陽太が呼んでくれたのは、倉田くん、久我先輩、そして、瀬戸結衣先輩。\n瀬戸先輩は、三年。文化祭の実行委員長。ポニーテールのよく似合う、穏やかで頼れる人だ。',
+        '瀬戸：「水無月さん、何か分かったの？ 私にも関係のある話なら、聞かせてね」',
+        '久我：「探偵ごっこなら、よそでやれ。…だが、聞くだけは聞いてやる」',
+        '私は、手帖を開いた。深く息を吸う。',
+        '凛：「順序立てて、お話しします。まず、駅に届いた鞄から」',
+        '凛：「あの鞄には、十五万円が入っていました。封筒の裏には、消された『182,000』の文字。先週失われた、売上金と同じ額です」',
+        '凛：「届けた方は『ベンチにあった』と言いました。けれど今週、ホームのベンチは撤去されています。嘘をついたのです。つまり、届けた人は、持ち主か、その関係者です」',
+        '凛：「その人の胸のリボンは、えんじ色。三年生の女子です」',
+        '凛：「足りない三万二千円は、商店街の電器店で、機材の修理代として払われていました。百円玉と五百円玉だけで。払ったのは、アナウンスの声をした三年生」',
+        '凛：「そして、ロッカーの予備鍵を借りた人の記録。――条件がすべて重なる人が、この中にいます」',
+        '部屋が、静まり返った。',
+        '凛：「鞄を届け、お金を取り、そして返した人は」'
+      ],
+      choices: [
+        { t: '倉田蒼さん', to: 'end_framed' },
+        { t: '久我朔さん', to: 'end_meitantei', set: { accused: 'kuga' } },
+        { t: '駅員の吉村さん', to: 'end_meitantei', set: { accused: 'yoshimura' } },
+        { t: '瀬戸結衣さん', to: 'seto1' }
+      ]
+    },
+    seto1: {
+      art: 'council_full',
+      text: f => [
+        '私は、瀬戸先輩を見た。\n凛：「瀬戸結衣さん。あなたです」',
+        '倉田くんが息をのむ音がした。久我先輩は、何も言わない。',
+        '瀬戸：「…どうして、私だと？」\n声は、少しも震えていなかった。',
+        '凛：「リボンが、えんじ色だから。予備鍵を借りたから。アナウンスの声が、同じだから。…そして、あなたがとても優しい人だからです」',
+        '瀬戸先輩は、しばらくうつむいていた。やがて、小さく笑った。\n瀬戸：「…探偵さんには、かなわないね」',
+        '瀬戸：「ライブで、借りたスピーカーを壊してしまったの。商店街の協力がなくなったら、来年から文化祭はできなくなる。そう思ったら、頭が真っ白になって…売上金に、手を出してしまった」',
+        '瀬戸：「三万二千円だけ、払うつもりだった。桐山さんは、何も怒らなかったのにね。残りのお金が、重くて、重くて。昨日の夕方、駅のホームで、どうしたらいいか分からなくなって」',
+        '瀬戸：「窓口には、ベンチにあったって言ったの。ベンチなんて、なかったのにね。嘘をつくのが、下手だった」',
+        '倉田くんは、呆然と立ち尽くしていた。',
+        f.clue_motive
+          ? '私は、喫茶店の大滝さんの言葉を思い出していた。誰のための真実か。罰するためか、救うためか。'
+          : '私には、彼女がなぜそこまで追い詰められたのかが、まだ十分に見えていなかった。',
+        '真実は、いま、この部屋にある。――さて、私は、これをどうするのか。'
+      ],
+      choices: [
+        { t: '期限を決めて、本人の口から先生に話してもらう', to: 'end_true', if: f => f.clue_motive },
+        { t: '黙って、お金だけを生徒会に戻してもらう', to: 'end_good' },
+        { t: '新聞部の号外で、真相を広く知らせる', to: 'end_extra' },
+        { t: '久我先輩に、意見を聞いてみる', to: 'kuga_reveal', if: f => (f.trust_kuga || 0) >= 2 && f.clue_motive }
+      ]
+    },
+    kuga_reveal: {
+      art: 'council_full',
+      text: [
+        '久我：「…水無月。ひとつ、白状しなければならないことがある」',
+        'みんなが、彼を見た。久我先輩は、いつもの冷たい声のまま、けれど目を伏せて言った。',
+        '久我：「私は、月曜の時点で、犯人が倉田ではないと分かっていた」',
+        '久我：「予備鍵の貸出簿を、先に見ていたからだ。借りたのは、瀬戸。だが、彼女を告発すれば、文化祭は中止になり、彼女の推薦入試も危うくなる。だから、私は倉田を疑うふりをした」',
+        '久我：「犯人が耐えきれなくなって、自分で金を戻すだろうと踏んだ。…賭けだった。そして、賭けには勝った」',
+        '倉田くんの肩が、小さく震えた。',
+        '凛：「久我先輩。それは、論理としては正しいのかもしれません。けれど」',
+        '凛：「疑われた倉田さんの数日は、戻りません。人の痛みを、手段に使ってはいけません」',
+        '久我先輩は、長い沈黙のあと、倉田くんに向き直り、深く頭を下げた。\n久我：「…すまなかった。副会長として、会計を守るべきだった」',
+        '久我：「水無月。君の言うとおりだ。…認めよう。今回は、君の勝ちだ」'
+      ],
+      choices: [{ t: '瀬戸先輩の方を向く', to: 'end_secret' }]
+    },
+
+    /* ----- 結末 ----- */
+    end_true: {
+      art: 'platform_night',
+      text: f => [
+        '凛：「瀬戸先輩。月曜の朝、先生にすべてを話してください。お金は、返ってきています。足りなかった三万二千円も、きちんと」',
+        '凛：「私が暴くのではなく、あなた自身の言葉で話すこと。それが、倉田さんを救い、あなたを救う、いちばん確かな方法だと思います」',
+        '瀬戸先輩は、倉田くんの前で深く頭を下げた。\n瀬戸：「倉田くん、ごめんなさい。あなたに、ずっと辛い思いをさせた」',
+        '倉田：「…いえ。戻ってきて、よかったです」\n彼は、泣き笑いの顔でそう言った。',
+        '久我先輩は、腕を組んだまま、小さくうなずいた。\n久我：「…論理的な解決だ。認めよう」',
+        '月曜の朝。瀬戸先輩は、ひとりで職員室の扉を開けた。処分は、反省文と、桐山さんへのお詫びとお礼。そして、桐山さんが「来年も貸すよ」と笑ってくれたことを、私はあとで知った。',
+        '帰り道、夜の駅のホームで、陽太が言った。\n陽太：「凛はさ、犯人を暴くより、助けるほうが好きなんだな」',
+        '凛：「…暴くのは、手段です。目的は、疑われた人を救うこと。そして、間違えた人が、やり直せること」',
+        f.pondered
+          ? '大滝さんの言葉が、胸の奥でもう一度ひびいた。誰のための真実か。罰するためか、救うためか。――今日の真実は、たぶん、後者だった。'
+          : '真実は、振りかざすものではなく、そっと手渡すものなのかもしれない。そんなことを、ふと思った。',
+        'ベンチのない、がらんとしたホームに、電車が滑り込んでくる。\n事件は、ひとつ解けた。けれど、真実を知るとは何か、という問いは、まだ私の中で、静かに回っている。'
+      ],
+      end: {
+        title: '名前のない鞄の持ち主', kind: 'true',
+        carry: f => ({
+          kuga: 1 + (f.trust_kuga || 0),
+          note: [
+            '瀬戸結衣は、自分の口で先生に真実を語った。',
+            '倉田蒼は、凛に深く感謝している。',
+            (f.trust_kuga || 0) >= 1 ? '久我朔は、凛の推理を認めはじめている。' : '久我朔は、凛を警戒したままだ。'
+          ]
+        })
+      }
+    },
+    end_good: {
+      art: 'school_gate_morning',
+      text: [
+        '私は、瀬戸先輩に言った。\n凛：「お金は、元の場所に戻してください。あなたの名前は、誰にも言いません」',
+        '翌朝、生徒会室のロッカーに、十八万二千円が戻っていた。「見つかりました」と、先生は言った。誰が、とは、誰も言わなかった。',
+        '騒ぎは静まった。けれど、倉田くんへの視線は、完全には消えなかった。「戻したのは、結局あいつなんじゃないか」――そんな囁きが、しばらく廊下に漂っていた。',
+        '瀬戸先輩は、卒業まで、私の顔をまっすぐ見られなかった。それでも一度だけ、手紙をくれた。\n「ありがとう。あの日、見逃してくれて」',
+        '正しかったのか、今でも分からない。真実は、半分だけ、闇の中に残った。'
+      ],
+      end: {
+        title: '黙って返した鞄', kind: 'good',
+        carry: { kuga: 0, note: ['瀬戸結衣は、凛に借りがあると思っている。', '倉田蒼への疑いは、完全には晴れていない。', '久我朔は、事件の真相に気づいたまま、何も言わなかった。'] }
+      }
+    },
+    end_extra: {
+      art: 'news',
+      text: [
+        '陽太の目が、輝いた。\n陽太：「号外にしよう！ 真相は、みんなに知る権利がある！」',
+        '私は、一瞬、迷った。そして、うなずいてしまった。',
+        '翌朝、校内に貼られた号外には、赤い見出しが躍った。「文化祭売上金事件、犯人は三年実行委員長」。',
+        '倉田くんの疑いは、たしかに晴れた。けれど、瀬戸先輩は、その日から学校に来なくなった。商店街でも噂は一日で広がり、桐山さんの店には、見知らぬ人が詰めかけた。',
+        '陽太：「…俺、やりすぎたのかな」\n凛：「いいえ。止めなかった私の責任です」',
+        '真実は、人を救うこともあれば、傷つけることもある。それを私は、あまりにも軽く扱った。'
+      ],
+      end: { title: '号外の波紋', kind: 'bad', carry: { note: ['瀬戸結衣は、登校できなくなった。', '陽太は、記事にすることの重さを知った。'] } }
+    },
+    end_framed: {
+      art: 'council_full',
+      text: [
+        '凛：「倉田さん。あなたです」',
+        '倉田くんの顔から、血の気が引いた。\n倉田：「…僕、が…？」',
+        '久我：「待て、水無月。倉田は二年の男子だ。君自身が言っただろう、届けたのは三年の女子生徒だと。自分の推理を、もう一度聞き直してみろ」',
+        '私は、言葉を失った。手帖の「三年生の女子」という文字が、急に重くなる。',
+        '倉田くんは、その夜から、学校に来られなくなった。数日後、本当の経緯は別の形で明らかになったが、一度ついた傷は、簡単には消えなかった。',
+        '凛：「事実を並べましょう。感想は、そのあとで。…それが、私の信条だったのに」',
+        '手帖の端に、私は小さく書いた。――結論を急ぐ者は、いつも誰かを傷つける。'
+      ],
+      end: { title: '濡れ衣の名探偵', kind: 'bad', carry: { note: ['倉田蒼は、凛を信じきれなくなった。'] } }
+    },
+    end_meitantei: {
+      art: 'council_full',
+      text: f => [
+        f.accused === 'yoshimura'
+          ? '凛：「鞄を届けたのは、駅員の吉村さんです！」\n一瞬の静寂。久我先輩が、眉をひそめた。\n久我：「…今、何と言った？」'
+          : '凛：「久我先輩、あなたです！」\n久我：「ほう。では聞くが、私の胸に、えんじ色のリボンがついているか？」\n私は、先輩の胸元を見た。ネクタイ。しかも、ストライプ。',
+        '陽太：「凛…『三年の女子』って言ったの、凛だよな…？」',
+        '全員の視線が、痛い。瀬戸先輩だけが、ほほえんで、そっとお茶を出してくれた。',
+        'その日から一週間、新聞部の掲示板には「迷探偵・水無月凛の大推理」という見出しが貼られ続けた。',
+        '凛：「…手帖を、もう一度、最初から読み直します」'
+      ],
+      end: { title: '迷探偵の大推理', kind: 'funny', carry: { note: ['凛の「迷探偵」という呼び名が、校内に広まった。'] } }
+    },
+    end_terminus: {
+      art: 'train',
+      text: [
+        '駅へ戻り、各駅停車に乗り込む。窓際の席。ここなら、静かに考えられる。',
+        '手帖を開き、事実を並べ――並べているうちに、心地よい揺れに、まぶたが重くなった。',
+        '次に目を開けたとき、窓の外は真っ暗で、車内には誰もいなかった。\n「まもなく終点、海ヶ崎です。この電車は、回送となります」',
+        '終電まで、あと十分。歩いて帰れる距離ではない。陽太に電話をかけると、彼は笑いをこらえた声で言った。\n陽太：「凛さ…探偵は、体力と睡眠も大事だと思うよ」',
+        '翌朝九時、鞄は予定どおり交番に引き渡され、事件は私抜きで、ひとりでに進んでいった。',
+        '手帖には、あの夜の最後の一行だけが残った。\n「終点の忘れ物は、私」'
+      ],
+      end: { title: '終点の忘れ物', kind: 'funny', carry: { note: ['凛は、考えごとの最中に眠らないと誓った。'] } }
+    },
+    end_report: {
+      art: 'school_gate',
+      text: [
+        '私は、先生にすべてを報告することにした。鞄のこと、十五万円のこと。',
+        '先生は真剣な顔で聞いてくれた。そして翌朝の職員会議で「売上金の一部が戻った」と報告された。',
+        '「戻したのは、誰か」。会議の結論は、あっけなかった。「鍵を持っていた倉田しか、いないだろう」。',
+        '倉田くんは無実を訴えたが、戻したことが、かえって疑いを深めてしまった。久我先輩が、静かに言った。\n久我：「ほら、見ろ」',
+        '私は、調べきる前に、手放してしまったのだ。真実は、誰かの手の中で、都合のいい形に整えられていく。'
+      ],
+      end: { title: '手放した真実', kind: 'bad', carry: { note: ['倉田蒼への疑いは、深まった。'] } }
+    },
+    end_secret: {
+      art: 'school_gate_morning',
+      text: [
+        '翌朝。瀬戸先輩は、久我先輩と倉田くんに付き添われて、職員室の扉をくぐった。\n最初に口を開いたのは、久我先輩だったそうだ。「疑いをかけたのは、私の責任でもあります」と。',
+        '処分は、反省文と、商店街へのお詫びとお礼まわり。文化祭は、来年も開かれることになった。桐山さんが「次は、ちゃんと直してから貸すよ」と笑ったという。',
+        '放課後、廊下で久我先輩に呼びとめられた。\n久我：「水無月。次に私が間違えたら、遠慮なく指摘しろ。その代わり、君が間違えたときは、私が先に言う」',
+        '凛：「望むところです」',
+        '陽太：「なんか、かっこいい…！」',
+        'こうして私と久我先輩は、好敵手になった。次の事件が、すぐそこで待っているとも知らずに。'
+      ],
+      end: {
+        title: 'もうひとりの探偵', kind: 'secret',
+        carry: {
+          kuga: 3,
+          note: [
+            '久我朔と凛は、互いを好敵手と認めた。',
+            '瀬戸結衣は、倉田蒼とともに、自分の口で謝った。',
+            '倉田蒼は、凛と久我を信頼している。'
+          ]
+        }
+      }
+    }
+  },
+
+  // 推理ノートに載せる手がかり（フラグが立つと表示される）
+  CLUES: [
+    ['clue_env', '鞄の封筒に、一万円札が十五枚。封の裏に、消された「182,000」の鉛筆書き。消えた売上金と同じ額で、差額は三万二千円。'],
+    ['clue_bench', '届けた人は「ホームのベンチにあった」と言ったが、ベンチは今週から撤去中。嘘をついたのは、持ち主かその関係者。'],
+    ['clue_ribbon', '鞄を届けたのは、えんじ色のリボンの女子生徒。えんじ色は三年生（一年は青、二年は緑）。'],
+    ['clue_repair', 'キリヤマ電器：スピーカーの修理代三万二千円を、百円玉と五百円玉だけで先払いした、アナウンスの声の三年生女子。'],
+    ['clue_motive', '商店街には「機材を壊したら、もう貸さない」という暗黙の決まりがある。実行委員長は、人に頼れない優等生。（大滝さん）'],
+    ['pondered', '大滝さんの言葉「誰のための真実か。罰するためか、救うためか」'],
+    ['clue_kura', '倉田くんは鍵を肌身離さず持っていた。予備鍵は職員室にあり、借りるときは貸出簿に名前を書く。'],
+    ['clue_ledger', '貸出簿：十一月二日（土）十五時四十分〜十六時十分、予備鍵を借りたのは「瀬戸」（三年・実行委員長）。']
+  ],
+  // 登場人物（出会うと表示される）: [名前, 説明, 表示のフラグ]
+  CAST: [
+    ['水無月 凛', '二年B組。私。「事実を並べましょう。感想は、そのあとで。」', null],
+    ['小早川 陽太', '二年。新聞部。凛の幼なじみ。聞き込みが得意。', null],
+    ['吉村', '朝霧駅の駅員。遺失物取扱所の担当。', 'met_yoshimura'],
+    ['桐山', 'キリヤマ電器の店主。文化祭に機材を貸した。', 'met_kiriyama'],
+    ['大滝', '喫茶「カノープス」のマスター。', 'met_otaki'],
+    ['倉田 蒼', '二年。生徒会会計。疑われている。', 'met_kura'],
+    ['久我 朔', '三年。生徒会副会長。学年首席。結論を急ぐ。', 'met_kuga'],
+    ['瀬戸 結衣', '三年。文化祭の実行委員長。', 'met_seto']
+  ]
+};
+
+// 学校の選択肢は、校門と school_hub で共通にする
+EP1.SC.school.choices = EP1.SC.school_hub.choices = [
+  { t: '倉田くんに話を聞く', to: 'talk_kura', if: f => !f.talked_kura },
+  { t: '久我先輩に、鞄のことを話してみる', to: 'tell_kuga', if: f => !f.told_kuga },
+  { t: '職員室で、鍵の貸出簿を見せてもらう', to: 'ledger', if: f => f.talked_kura && !f.clue_ledger },
+  { t: '学校を出る', to: 'town' }
+];
+
+/* ---------- 3) 話の一覧 ----------
+   第2話を作るときは、ここに ep2 を足して SC / CLUES / CAST を用意するだけです。
+   前の話の結末は、場面の中で f.prev.ep1（例: f.prev.ep1.kuga）として読めます。 */
+const EPISODES = {
+  ep1: {
+    no: 1, title: '名前のない鞄', ready: true,
+    lead: '駅の遺失物取扱所に届いた、持ち主のわからない紺色の鞄。中には、消えた文化祭の売上金と同じ額の数字が。',
+    SC: EP1.SC, CLUES: EP1.CLUES, CAST: EP1.CAST
+  },
+  ep2: {
+    no: 2, title: '？？？？', ready: false,
+    lead: '準備中。第1話の結末や手がかりが、この話に影響します。'
+  }
+};
+
+/* ---------- 4) エンジン ---------- */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できない環境でも遊べる */ } }
+};
+// 保存先の名前（ほかのゲームと混ざらないよう rin- を付けています）
+const KEY = { save: 'rin-save', slots: 'rin-slots', end: 'rin-end', series: 'rin-series' };
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = { ep: 'ep1', id: null, f: {}, fPre: {}, lines: [], page: 0, typing: false, timer: 0, art: null, screen: 'title', current: [] };
+const SCN = id => EPISODES[S.ep].SC[id];
+const endingsOf = ep => Object.keys(EPISODES[ep].SC).filter(k => EPISODES[ep].SC[k].end);
+const readyEps = () => Object.keys(EPISODES).filter(k => EPISODES[k].ready);
+
+/* ---- シリーズ記録: 話ごとの「いちばん良い結末」と、次の話へ引き継ぐ内容 ---- */
+const Series = {
+  all() { return store.get(KEY.series, {}); },
+  // 次の話から f.prev.ep1.kuga のように読める形にする
+  carryAll() {
+    const s = this.all(), o = {};
+    for (const k in s) o[k] = Object.assign({}, s[k].carry, { result: s[k].end, kind: s[k].kind });
+    return o;
+  },
+  record(ep, id, end, f) {
+    const s = this.all(), old = s[ep];
+    const carry = typeof end.carry === 'function' ? end.carry(f) : (end.carry || {});
+    if (!old || RANK[end.kind] >= RANK[old.kind]) s[ep] = { end: id, title: end.title, kind: end.kind, carry };
+    store.set(KEY.series, s);
+  }
+};
+
+function show(name) {
+  S.screen = name;
+  ['title', 'episodes', 'game', 'endings', 'series'].forEach(n => { $('#screen-' + n).hidden = n !== name; });
+  window.scrollTo(0, 0);
+}
+function applyFx(o) {
+  if (o.set) Object.assign(S.f, typeof o.set === 'function' ? o.set(S.f) : o.set);
+  if (o.add) for (const k in o.add) S.f[k] = (S.f[k] || 0) + o.add[k];
+}
+function setArt(name) {
+  if (name === S.art) return;
+  S.art = name;
+  const el = $('#art');
+  el.innerHTML = ART[name]();
+  el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+}
+function enter(id, page) {
+  const sc = SCN(id);
+  if (!sc) { console.error('場面が見つかりません: ' + id); return; }
+  S.id = id;
+  S.fPre = JSON.parse(JSON.stringify(S.f));           // 場面に入る前のフラグ（セーブ用）
+  S.lines = typeof sc.text === 'function' ? sc.text(S.f) : sc.text;
+  S.page = Math.min(page || 0, S.lines.length - 1);    // ロード時は保存した行から再開
+  applyFx(sc);
+  show('game');
+  setArt(sc.art);
+  $('#choices').hidden = true; $('#choices').innerHTML = '';
+  $('#endcard').hidden = true;
+  if (sc.end) { recordEnding(id, sc); store.set(KEY.save, null); }
+  else store.set(KEY.save, { ep: S.ep, id, f: S.fPre });
+  showLine(S.page > 0);
+}
+// 「名前：「せりふ」」の形なら、名前を小さく別表示にする
+function parseLine(str) {
+  const m = /^([^：「\n]{1,8})：([\s\S]*)$/.exec(str);
+  return m ? { who: m[1], body: m[2] } : { who: '', body: str };
+}
+function showLine(instant) {
+  const { who, body } = parseLine(S.lines[S.page]);
+  const txt = $('#txt');
+  $('#spk').textContent = who;
+  txt.classList.toggle('say', body.charAt(0) === '「');
+  $('#next').hidden = true;
+  clearTimeout(S.timer);
+  if (reduceMotion || instant) { txt.textContent = body; lineDone(); return; }
+  S.typing = true; let i = 0; txt.textContent = '';
+  (function step() {
+    i++; txt.textContent = body.slice(0, i);
+    if (i >= body.length) { S.typing = false; lineDone(); return; }
+    S.timer = setTimeout(step, /[、。！？…]/.test(body.charAt(i - 1)) ? 120 : 28);
+  })();
+}
+function lineDone() {
+  if (S.page < S.lines.length - 1) $('#next').hidden = false;
+  else showChoices();
+}
+function advance() {
+  if (S.screen !== 'game') return;
+  if (S.typing) { clearTimeout(S.timer); S.typing = false; $('#txt').textContent = parseLine(S.lines[S.page]).body; lineDone(); return; }
+  if (S.page < S.lines.length - 1) { S.page++; showLine(); }
+}
+function showChoices() {
+  const sc = SCN(S.id);
+  if (sc.end) { showEnd(sc); return; }
+  const list = (sc.choices || []).filter(c => !c.if || c.if(S.f));
+  S.current = list;
+  const box = $('#choices'); box.innerHTML = '';
+  list.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'choice';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1);
+    const t = document.createElement('span'); t.textContent = c.t;
+    b.append(n, t);
+    b.addEventListener('click', () => choose(c));
+    box.appendChild(b);
+  });
+  box.hidden = false;
+}
+function choose(c) {
+  applyFx(c);
+  enter(typeof c.to === 'function' ? c.to(S.f) : c.to);
+}
+function recordEnding(id, sc) {
+  const got = store.get(KEY.end, {});
+  const list = got[S.ep] || [];
+  if (!list.includes(id)) { list.push(id); got[S.ep] = list; store.set(KEY.end, got); }
+  Series.record(S.ep, id, sc.end, S.f);
+}
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+function showEnd(sc) {
+  const got = (store.get(KEY.end, {})[S.ep]) || [];
+  const card = $('#endcard'); card.innerHTML = '';
+  const row = mk('div', 'row');
+  const b1 = mk('button', 'btn wine', 'もう一度はじめから'); b1.type = 'button'; b1.addEventListener('click', () => newGame(S.ep));
+  const b2 = mk('button', 'btn', '結末一覧'); b2.type = 'button'; b2.addEventListener('click', showEndings);
+  const b3 = mk('button', 'btn', 'タイトルへ'); b3.type = 'button'; b3.addEventListener('click', goTitle);
+  row.append(b1, b2, b3);
+  card.append(mk('div', 'kind', KIND[sc.end.kind]), mk('h2', '', sc.end.title),
+    mk('div', 'count', '結末 ' + got.length + ' / ' + endingsOf(S.ep).length), row);
+  card.hidden = false;
+}
+
+/* ---- 画面の切り替え ---- */
+function newGame(ep) {
+  S.ep = ep; S.f = { prev: Series.carryAll() }; S.art = null;   // prev = 前の話から引き継ぐ内容
+  enter(EPISODES[ep].start || 'prologue');
+}
+function continueGame() {
+  const sv = store.get(KEY.save, null);
+  if (!sv || !EPISODES[sv.ep] || !EPISODES[sv.ep].SC[sv.id]) { showEpisodes(); return; }
+  S.ep = sv.ep; S.f = sv.f || {}; S.art = null; enter(sv.id);
+}
+function goTitle() {
+  clearTimeout(S.timer);
+  const sv = store.get(KEY.save, null);
+  $('#btn-cont').disabled = !(sv && EPISODES[sv.ep] && EPISODES[sv.ep].SC[sv.id]);
+  $('#btn-load-t').disabled = !store.get(KEY.slots, []).some(Boolean);
+  const got = store.get(KEY.end, {});
+  let have = 0, all = 0;
+  readyEps().forEach(k => { have += (got[k] || []).length; all += endingsOf(k).length; });
+  $('#btn-end').textContent = '結末一覧（' + have + ' / ' + all + '）';
+  show('title');
+}
+function showEpisodes() {
+  const box = $('#ep-list'); box.innerHTML = '';
+  const sv = store.get(KEY.save, null), got = store.get(KEY.end, {});
+  Object.keys(EPISODES).forEach(k => {
+    const e = EPISODES[k];
+    const card = mk('div', 'ep' + (e.ready ? '' : ' lock'));
+    card.append(mk('div', 'no', '第' + e.no + '話'), mk('h3', '', e.ready ? e.title : '？？？？'), mk('p', '', e.lead));
+    if (e.ready) {
+      const row = mk('div', 'row');
+      const b = mk('button', 'btn wine', 'はじめから'); b.type = 'button'; b.addEventListener('click', () => newGame(k));
+      row.append(b);
+      if (sv && sv.ep === k && e.SC[sv.id]) {
+        const c = mk('button', 'btn', 'つづきから'); c.type = 'button'; c.addEventListener('click', continueGame); row.append(c);
+      }
+      row.append(mk('span', 'cnt', '結末 ' + (got[k] || []).length + ' / ' + endingsOf(k).length));
+      card.append(row);
+    }
+    box.appendChild(card);
+  });
+  show('episodes');
+}
+function showEndings() {
+  const got = store.get(KEY.end, {});
+  let have = 0, all = 0;
+  const body = $('#end-body'); body.innerHTML = '';
+  readyEps().forEach(k => {
+    const e = EPISODES[k], list = endingsOf(k);
+    have += (got[k] || []).length; all += list.length;
+    body.append(mk('div', 'end-ep', '第' + e.no + '話　' + e.title));
+    const ul = mk('ul', 'end-list');
+    list.forEach(id => {
+      const li = mk('li'), a = mk('span'), b = mk('span', 'k');
+      if ((got[k] || []).includes(id)) { a.textContent = e.SC[id].end.title; b.textContent = KIND[e.SC[id].end.kind]; }
+      else { li.className = 'lock'; a.textContent = '？？？？'; b.textContent = '未発見'; }
+      li.append(a, b); ul.appendChild(li);
+    });
+    body.appendChild(ul);
+  });
+  $('#end-count').textContent = '見つけた結末 ' + have + ' / ' + all;
+  show('endings');
+}
+function showSeries() {
+  const s = Series.all(), body = $('#ser-body'); body.innerHTML = '';
+  Object.keys(EPISODES).forEach(k => {
+    const e = EPISODES[k], card = mk('div', 'ser');
+    card.append(mk('h3', '', '第' + e.no + '話　' + (e.ready ? e.title : '？？？？')));
+    if (!e.ready) card.append(mk('p', 'none', '準備中。前の話の結末が、この話に影響します。'));
+    else if (!s[k]) card.append(mk('p', 'none', 'まだ、この話の結末にたどり着いていません。'));
+    else {
+      card.append(mk('div', 'best', 'いちばん良い結末：' + KIND[s[k].kind] + '「' + s[k].title + '」'));
+      const ul = mk('ul');
+      ((s[k].carry && s[k].carry.note) || []).forEach(n => ul.appendChild(mk('li', '', n)));
+      card.append(mk('p', 'none', '次の話へ引き継がれること'), ul);
+    }
+    body.appendChild(card);
+  });
+  show('series');
+}
+
+/* ---- セーブ / ロード（5か所・どの場面でも保存できる） ---- */
+const SLOTN = 5;
+function openSlots(mode) { S.slotMode = mode; $('#slots-msg').textContent = ''; renderSlots(); $('#slots').hidden = false; }
+function renderSlots() {
+  const data = store.get(KEY.slots, []);
+  const save = S.slotMode === 'save';
+  $('#slots-title').textContent = save ? 'セーブ' : 'ロード';
+  $('#slots-hint').textContent = save ? '保存する場所を選んでください。選んだ場所は上書きされます。' : '続きから遊ぶ場所を選んでください。';
+  const box = $('#slot-list'); box.innerHTML = '';
+  for (let i = 0; i < SLOTN; i++) {
+    const d = data[i];
+    const b = mk('button', 'slot'); b.type = 'button';
+    const wrap = mk('span'), w = mk('span', 'w'), t = mk('span', 's');
+    if (d) {
+      const ep = EPISODES[d.ep || 'ep1'];
+      w.textContent = '第' + ep.no + '話　' + new Date(d.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      t.textContent = d.snip;
+    } else { w.textContent = '空き'; t.textContent = '――'; }
+    wrap.append(w, t); b.append(mk('span', 'n', String(i + 1)), wrap);
+    if (!save && !d) b.disabled = true;
+    b.addEventListener('click', () => save ? doSave(i) : doLoad(i));
+    box.appendChild(b);
+  }
+}
+function doSave(i) {
+  if (!S.id || S.screen !== 'game') return;
+  const data = store.get(KEY.slots, []);
+  const line = parseLine(S.lines[S.page] || '').body;
+  data[i] = { ep: S.ep, id: S.id, f: S.fPre, page: S.page, at: Date.now(), snip: line.replace(/\n/g, ' ').slice(0, 30) + '…' };
+  store.set(KEY.slots, data);
+  const ok = store.get(KEY.slots, [])[i];       // 保存できない環境では空のままになる
+  renderSlots();
+  $('#slots-msg').textContent = ok ? i + 1 + ' 番にセーブしました。' : 'この環境ではセーブできませんでした。';
+}
+function doLoad(i) {
+  const d = store.get(KEY.slots, [])[i];
+  const ep = d && EPISODES[d.ep || 'ep1'];
+  if (!d || !ep || !ep.SC[d.id]) return;
+  $('#slots').hidden = true;
+  S.ep = d.ep || 'ep1';
+  S.f = JSON.parse(JSON.stringify(d.f || {})); S.art = null;
+  enter(d.id, d.page);
+}
+
+/* ---- 推理ノート ---- */
+function openNote() {
+  const ep = EPISODES[S.ep];
+  const ul = $('#note-list'); ul.innerHTML = '';
+  const found = ep.CLUES.filter(c => S.f[c[0]]);
+  if (!found.length) ul.appendChild(mk('li', 'none', 'まだ、手がかりはない。'));
+  found.forEach(c => ul.appendChild(mk('li', '', c[1])));
+  const cl = $('#cast-list'); cl.innerHTML = '';
+  ep.CAST.filter(c => !c[2] || S.f[c[2]]).forEach(c => cl.appendChild(mk('li', '', c[0] + '　' + c[1])));
+  $('#notebook').hidden = false;
+}
+
+/* ---- つなぎこみ ---- */
+$('#title-art').insertAdjacentHTML('afterbegin', ART.title());
+$('#btn-start').addEventListener('click', showEpisodes);
+$('#btn-cont').addEventListener('click', continueGame);
+$('#btn-end').addEventListener('click', showEndings);
+$('#btn-series').addEventListener('click', showSeries);
+$('#btn-end-back').addEventListener('click', goTitle);
+$('#btn-ep-back').addEventListener('click', goTitle);
+$('#btn-ser-back').addEventListener('click', goTitle);
+$('#btn-home').addEventListener('click', goTitle);
+$('#btn-note').addEventListener('click', openNote);
+$('#btn-save').addEventListener('click', () => openSlots('save'));
+$('#btn-load').addEventListener('click', () => openSlots('load'));
+$('#btn-load-t').addEventListener('click', () => openSlots('load'));
+$('#btn-slots-close').addEventListener('click', () => { $('#slots').hidden = true; });
+$('#btn-note-close').addEventListener('click', () => { $('#notebook').hidden = true; });
+$('#box').addEventListener('click', advance);
+document.addEventListener('keydown', e => {
+  if (S.screen !== 'game' || !$('#notebook').hidden || !$('#slots').hidden) return;
+  if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); return; }
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && S.current && !$('#choices').hidden && S.current[n - 1]) choose(S.current[n - 1]);
+});
+goTitle();
+</script>
+</body>
+</html>
