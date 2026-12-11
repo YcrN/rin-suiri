@@ -31,7 +31,7 @@ button{font:inherit;color:inherit}
 .btn.wine:hover:not([disabled]){background:#923843}
 .btn[disabled]{opacity:.35;cursor:default}
 .artbox{position:relative;border:1px solid var(--line);background:#000;line-height:0}
-.artbox svg{width:100%;height:auto;display:block}
+.artbox svg,.artbox img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
 .h2{font-family:var(--disp);font-weight:800;letter-spacing:.25em;text-align:center;font-size:clamp(20px,5.5vw,28px);margin:22px 0 6px;color:var(--paper)}
 .lead{text-align:center;color:var(--dim);margin:0 0 18px;font-size:14px;line-height:1.8}
 .back{display:flex;justify-content:center;margin-top:22px}
@@ -85,7 +85,7 @@ button{font:inherit;color:inherit}
 .bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px}
 .bar .btn{padding:.4em .75em;font-size:14px;letter-spacing:.06em}
 .bar .grp{display:flex;gap:6px}
-.scene-art.in svg{animation:fadein .9s ease both}
+.scene-art.in svg,.scene-art.in img{animation:fadein .9s ease both}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 #box{position:relative;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--brass);padding:16px 18px 28px;min-height:10em;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #spk{font-family:var(--ui);font-weight:700;font-size:13px;letter-spacing:.3em;color:var(--brass);margin:0 0 6px;min-height:1.2em}
@@ -461,6 +461,16 @@ const ART = {
     R(440, 196, 100, 40, '#2b3036') + R(446, 202, 88, 28, '#7ab4e0') +
     human(300, 346, 1.35, { hair: '#5a3b2a', tie: '#3f8f5b', cam: 1 }) + human(200, 346, 1.35, SCHOOL.rin))
 };
+// 画像で差し替えた場面（images/名前.webp）。ファイルが無い・読めないときは、上のSVGの絵を使う
+ART.school_gate_three = () => gate(true);   // 隠し結末: 三人そろって職員室へ（画像がない場合は朝の校門）
+ART.council_hall = () => councilRoom(false); // 久我先輩との会話（画像なし: SVG）
+const IMG_ART = new Set(['title','classroom','lostfound','platform','platform_night','town','shop','cafe',
+  'school_gate','school_gate_morning','school_gate_three','council','council_full','staff']);
+function artEl(name) {
+  if (!IMG_ART.has(name)) return ART[name]();
+  return `<img src="images/${name}.webp" alt="場面の挿絵" decoding="async" onerror="this.outerHTML=ART['${name}']()">`;
+}
+
 
 function gate(morning) {
   const a = morning ? ['#9ec7e6', '#fbe7d0'] : ['#2b3b66', '#f3a870'];
@@ -737,7 +747,7 @@ const EP1 = {
       choices: [{ t: '生徒会室を出る', to: 'school_hub' }]
     },
     tell_kuga: {
-      art: 'council',
+      art: 'council_hall',
       set: { told_kuga: true },
       add: { trust_kuga: 1 },
       text: [
@@ -754,7 +764,7 @@ const EP1 = {
       ]
     },
     tell_kuga2: {
-      art: 'council',
+      art: 'council_hall',
       set: { told_kuga2: true },
       add: { trust_kuga: 1 },
       text: [
@@ -916,7 +926,7 @@ const EP1 = {
       end: { title: '迷探偵の大推理', kind: 'funny', carry: { note: ['凛の「迷探偵」という呼び名が、校内に広まった。'] } }
     },
     end_secret: {
-      art: 'school_gate_morning',
+      art: 'school_gate_three',
       text: [
         '翌朝。瀬戸先輩は、久我先輩と倉田くんに付き添われて、職員室の扉をくぐった。\n最初に口を開いたのは、久我先輩だったそうだ。「疑いをかけたのは、私の責任でもあります」と。',
         '処分は、反省文と、商店街へのお詫びとお礼まわり。文化祭は、来年も開かれることになった。桐山さんが「次は、ちゃんと直してから貸すよ」と笑ったという。',
@@ -1030,7 +1040,7 @@ function setArt(name) {
   if (name === S.art) return;
   S.art = name;
   const el = $('#art');
-  el.innerHTML = ART[name]();
+  el.innerHTML = artEl(name);
   el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
 }
 function enter(id, page) {
@@ -1258,7 +1268,7 @@ function openNote() {
 }
 
 /* ---- つなぎこみ ---- */
-$('#title-art').insertAdjacentHTML('afterbegin', ART.title());
+$('#title-art').insertAdjacentHTML('afterbegin', artEl('title'));
 $('#btn-start').addEventListener('click', showEpisodes);
 $('#btn-cont').addEventListener('click', continueGame);
 $('#btn-end').addEventListener('click', showEndings);
