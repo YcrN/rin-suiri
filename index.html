@@ -617,7 +617,9 @@ const EP1 = {
       art: 'town',
       text: f => (f.visited_shop || f.visited_cafe || f.visited_school)
         ? (f.visited_shop && f.visited_cafe && f.visited_school
-          ? ['三か所とも、回った。手帖の文字を、頭の中で順番に並べ直す。']
+          ? (f.clue_ledger
+            ? ['三か所とも、回った。手帖の文字を、頭の中で順番に並べ直す。']
+            : ['三か所は回った。けれど、まだ確かめていないことがある。倉田くんが言っていた、鍵の貸出簿だ。'])
           : ['さて、次はどこへ行こう。夜の商店街の灯りが、少しずつ増えていく。'])
         : [
           '駅を出ると、空は茜色から藍へ移りかけていた。',
@@ -629,7 +631,9 @@ const EP1 = {
       choices: [
         { t: '商店街の電器店を訪ねる', to: 'shop', if: f => !f.visited_shop },
         { t: '喫茶店「カノープス」へ入る', to: 'cafe', if: f => !f.visited_cafe },
+        { t: '喫茶店「カノープス」へ、もう一度入る', to: 'cafe_again', if: f => f.visited_cafe && !f.pondered },
         { t: '学校へ戻る', to: 'school', if: f => !f.visited_school },
+        { t: '学校へ、もう一度行く', to: 'school_hub', if: f => f.visited_school && !f.clue_ledger },
         { t: '手がかりは揃った。関係者を集めて、推理を話す', to: 'gather', if: f => f.clue_repair && f.clue_ledger }
       ]
     },
@@ -666,6 +670,17 @@ const EP1 = {
         '大滝：「文化祭の夜、窓際の席で、冷めたコーヒーをずっと見つめていた。あの子は優等生でね。人に頼るのが、苦手なんだ」',
         '大滝：「昔、この商店街で学校に機材を貸したことがあってな。壊れて、弁償でもめた。それ以来『壊したら、もう貸さない』が、暗黙の決まりになっている。…あの子も、それを知っていたはずだ」',
         '陽太：「じゃあ、スピーカーを壊して、焦っちゃったのかな」\n凛：「推測は、まだ早いです。ただ、動機の輪郭は、見えてきました」'
+      ],
+      choices: [
+        { t: '大滝さんに、ひとつ問いかけてみる', to: 'cafe_talk', if: f => !f.pondered },
+        { t: '礼を言って、店を出る', to: 'town' }
+      ]
+    },
+    cafe_again: {
+      art: 'cafe',
+      text: [
+        'もう一度、カノープスの扉を開けた。ベルが、小さく鳴る。',
+        '大滝：「おや、忘れ物かな。…いや、顔つきが違うね。何か、聞きたいことがありそうだ」'
       ],
       choices: [
         { t: '大滝さんに、ひとつ問いかけてみる', to: 'cafe_talk', if: f => !f.pondered },
@@ -961,7 +976,7 @@ EP1.SC.school.choices = EP1.SC.school_hub.choices = [
    前の話の結末は、場面の中で f.prev.ep1（例: f.prev.ep1.kuga）として読めます。 */
 const EPISODES = {
   ep1: {
-    no: 1, title: '名前のない鞄', ready: true,
+    no: 1, title: '名前のない鞄', ready: true, hub: 'town',
     lead: '駅の遺失物取扱所に届いた、持ち主のわからない紺色の鞄。中には、消えた文化祭の売上金と同じ額の数字が。',
     SC: EP1.SC, CLUES: EP1.CLUES, CAST: EP1.CAST
   },
@@ -1067,6 +1082,8 @@ function showChoices() {
   const sc = SCN(S.id);
   if (sc.end) { showEnd(sc); return; }
   const list = (sc.choices || []).filter(c => !c.if || c.if(S.f));
+  // 万一、選べるものが1つもなくなっても行き止まりにならないよう、拠点の場面へ戻れるようにする
+  if (!list.length) list.push({ t: '少し考えなおす', to: EPISODES[S.ep].hub || 'prologue' });
   S.current = list;
   const box = $('#choices'); box.innerHTML = '';
   list.forEach((c, i) => {
