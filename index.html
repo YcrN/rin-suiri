@@ -463,8 +463,8 @@ const ART = {
 };
 // 画像で差し替えた場面（images/名前.webp）。ファイルが無い・読めないときは、上のSVGの絵を使う
 ART.school_gate_three = () => gate(true);   // 隠し結末: 三人そろって職員室へ（画像がない場合は朝の校門）
-ART.council_hall = () => councilRoom(false); // 久我先輩との会話（画像なし: SVG）
-const IMG_ART = new Set(['title','classroom','lostfound','platform','platform_night','town','shop','cafe',
+ART.council_hall = () => councilRoom(false); // 久我先輩との会話（画像がない場合はSVG）
+const IMG_ART = new Set(['council_hall','title','classroom','lostfound','platform','platform_night','town','shop','cafe',
   'school_gate','school_gate_morning','school_gate_three','council','council_full','staff']);
 function artEl(name) {
   if (!IMG_ART.has(name)) return ART[name]();
